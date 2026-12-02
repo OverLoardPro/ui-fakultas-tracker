@@ -1,10 +1,7 @@
-/* Shared MapLibre helpers. JavaScript is limited to map control only. */
+/* Shared MapLibre GL JS setup using OpenFreeMap Positron vector tiles. */
 (function () {
   "use strict";
 
-  // OpenFreeMap "Positron" vector style (OpenStreetMap data, no API key).
-  // Note: tile.openstreetmap.org blocks localhost/dev usage and CARTO now
-  // requires an API key, so neither is used here.
   var BASEMAP_STYLE = "https://tiles.openfreemap.org/styles/positron";
 
   function readConfig(id) {
@@ -13,11 +10,12 @@
   }
 
   function createMap(containerId, config) {
+    var center = config.center || { lng: 106.8275, lat: -6.365 };
     var map = new maplibregl.Map({
       container: containerId,
       style: BASEMAP_STYLE,
-      center: [config.center.lng, config.center.lat],
-      zoom: config.zoom,
+      center: [center.lng, center.lat],
+      zoom: config.zoom || 18,
       maxZoom: 22,
       attributionControl: { compact: true },
     });
@@ -25,5 +23,9 @@
     return map;
   }
 
-  window.NavMap = { BASEMAP_STYLE: BASEMAP_STYLE, readConfig: readConfig, createMap: createMap };
+  window.NavMap = {
+    BASEMAP_STYLE: BASEMAP_STYLE,
+    readConfig: readConfig,
+    createMap: createMap,
+  };
 })();

@@ -1,0 +1,33 @@
+{
+"type": "FeatureCollection",
+"name": "nodes_d",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{"type":"Feature","properties":{"fid":1,"name":"Right Stairwell","type":"stairs","keywords":"stairwell, right stairwell","connector_id":"right_stairwell"},"geometry":{"type":"Point","coordinates":[106.827895927880107,-6.370229799069588]}},
+{"type":"Feature","properties":{"fid":2,"name":"Plaza Lift","type":"lift","keywords":"lift, plaza lift","connector_id":"right_lift"},"geometry":{"type":"Point","coordinates":[106.827921434021889,-6.370267540405378]}},
+{"type":"Feature","properties":{"fid":3,"name":"Center Plaza Lift","type":"lift","keywords":"Center plaza lift, lift","connector_id":"center_lift"},"geometry":{"type":"Point","coordinates":[106.827674307848056,-6.370325560662451]}},
+{"type":"Feature","properties":{"fid":4,"name":" Freight Lift","type":"lift","keywords":"lift, freight lift","connector_id":"freight_lift"},"geometry":{"type":"Point","coordinates":[106.827625846178648,-6.370330630393339]}},
+{"type":"Feature","properties":{"fid":5,"name":"Plaza Stairwell","type":"stairs","keywords":"Plaza stairwell, stairs","connector_id":"center_stairwell"},"geometry":{"type":"Point","coordinates":[106.827597506021107,-6.370340769854967]}},
+{"type":"Feature","properties":{"fid":6,"name":"Female Musholla","type":"room","keywords":"musholla","connector_id":null},"geometry":{"type":"Point","coordinates":[106.827404005792729,-6.370356272455346]}},
+{"type":"Feature","properties":{"fid":7,"name":"Locker","type":"poi","keywords":"locker","connector_id":null},"geometry":{"type":"Point","coordinates":[106.82711889684704,-6.370285397350915]}},
+{"type":"Feature","properties":{"fid":8,"name":"Lift","type":"lift","keywords":"lift","connector_id":"left_lift"},"geometry":{"type":"Point","coordinates":[106.827289575134628,-6.370327241505258]}},
+{"type":"Feature","properties":{"fid":9,"name":"Stairwell","type":"stairs","keywords":"stairwell, stairs","connector_id":"left_stairwell"},"geometry":{"type":"Point","coordinates":[106.827321533106826,-6.370323035585247]}},
+{"type":"Feature","properties":{"fid":10,"name":"Canteen","type":"poi","keywords":"canteen,kantin","connector_id":null},"geometry":{"type":"Point","coordinates":[106.827786114287463,-6.370286434069138]}},
+{"type":"Feature","properties":{"fid":11,"name":"Tomoro Coffee","type":"poi","keywords":"tomoro, kopi, coffee","connector_id":null},"geometry":{"type":"Point","coordinates":[106.827935562092179,-6.37020247882324]}},
+{"type":"Feature","properties":{"fid":12,"name":"Unisex Difabel Toilet","type":"room","keywords":"toilet, unisex, difabel, toilet unisex difabel","connector_id":null},"geometry":{"type":"Point","coordinates":[106.827328285236703,-6.370350739362618]}},
+{"type":"Feature","properties":{"fid":13,"name":"Female Toilet","type":"room","keywords":"toilet, female toilet, toilet cewe, toilet wanita","connector_id":null},"geometry":{"type":"Point","coordinates":[106.827268761179155,-6.370365057339747]}},
+{"type":"Feature","properties":{"fid":14,"name":"Male Toilet","type":"room","keywords":"toilet, toilet cowo, toilet pria, toilet","connector_id":null},"geometry":{"type":"Point","coordinates":[106.827319791034199,-6.370362234883145]}},
+{"type":"Feature","properties":{"fid":15,"name":"Security","type":"poi","keywords":"Satpam, security","connector_id":null},"geometry":{"type":"Point","coordinates":[106.82735146750322,-6.370285225611322]}},
+{"type":"Feature","properties":{"fid":16,"name":"Building Door","type":"poi","keywords":"masuk, entrance, keluar","connector_id":null},"geometry":{"type":"Point","coordinates":[106.827209385568054,-6.370362912350556]}},
+{"type":"Feature","properties":{"fid":17,"name":"Building Door","type":"poi","keywords":"masuk, entrance, keluar","connector_id":null},"geometry":{"type":"Point","coordinates":[106.827213950107989,-6.370200508274253]}},
+{"type":"Feature","properties":{"fid":18,"name":"Building Door","type":"poi","keywords":"masuk, entrance, keluar","connector_id":null},"geometry":{"type":"Point","coordinates":[106.827451792742707,-6.370386659316758]}},
+{"type":"Feature","properties":{"fid":19,"name":"Unisex Toilet Difabel","type":"room","keywords":"toilet, unisex, difabel, toilet unisex difabel","connector_id":null},"geometry":{"type":"Point","coordinates":[106.827889988362614,-6.370324814613578]}},
+{"type":"Feature","properties":{"fid":20,"name":"Male Toilet","type":"room","keywords":"toilet, toilet cowo, toilet pria, toilet","connector_id":null},"geometry":{"type":"Point","coordinates":[106.827930531930761,-6.370322739572511]}},
+{"type":"Feature","properties":{"fid":21,"name":"Female Toilet","type":"room","keywords":"toilet, female toilet, toilet cewe, toilet wanita","connector_id":null},"geometry":{"type":"Point","coordinates":[106.827913350091848,-6.370366612844392]}},
+{"type":"Feature","properties":{"fid":22,"name":"Plaza","type":"poi","keywords":"plaza","connector_id":null},"geometry":{"type":"Point","coordinates":[106.827670183229017,-6.37024079284314]}},
+{"type":"Feature","properties":{"fid":23,"name":"Yoshinoya","type":"poi","keywords":"yoshinoya, restoran","connector_id":null},"geometry":{"type":"Point","coordinates":[106.827510980892825,-6.370368724242255]}},
+{"type":"Feature","properties":{"fid":24,"name":"Building Door","type":"poi","keywords":"pintu gedung, pintu masuk, masuk, keluar","connector_id":null},"geometry":{"type":"Point","coordinates":[106.827683861930879,-6.370396801187612]}},
+{"type":"Feature","properties":{"fid":25,"name":"Building Door","type":"poi","keywords":"pintu gedung, pintu masuk, masuk, keluar","connector_id":null},"geometry":{"type":"Point","coordinates":[106.82787208328881,-6.370403378166873]}},
+{"type":"Feature","properties":{"fid":26,"name":"Male Musholla","type":"poi","keywords":"musholla","connector_id":null},"geometry":{"type":"Point","coordinates":[106.827410180526087,-6.370236989623655]}}
+]
+}

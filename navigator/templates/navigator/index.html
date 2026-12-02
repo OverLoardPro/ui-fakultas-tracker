@@ -1,0 +1,93 @@
+{% extends "navigator/base_map.html" %}
+{% load static %}
+{% block title %}Peta &amp; Navigasi — {{ site_name }}{% endblock %}
+{% block body_class %}app-layout{% endblock %}
+
+{% block body %}
+<aside class="sidebar">
+  <a class="sidebar__brand" href="{% url 'navigator:home' %}">{{ site_brand_main }} <span class="brand__accent">{{ site_brand_accent }}</span></a>
+  <nav class="sidebar__subnav" aria-label="Halaman">
+    <a href="{% url 'navigator:home' %}">Beranda</a>
+    <a href="{% url 'navigator:start' %}">Mulai</a>
+    <a href="{% url 'navigator:campus' %}">Peta Kampus</a>
+  </nav>
+
+  <form id="route-form" class="route-form" novalidate>
+    <div class="route-form__points">
+      <label class="section-label section-label--dark" for="start-input">Dari</label>
+      <div class="point point--start poi-search">
+        <span class="point__dot" aria-hidden="true"></span>
+        <input
+          id="start-input"
+          class="input"
+          type="search"
+          placeholder="Cari titik awal…"
+          autocomplete="off"
+          aria-autocomplete="list"
+          aria-controls="start-results"
+          aria-expanded="false"
+        >
+        <ul id="start-results" class="poi-results" role="listbox" hidden></ul>
+      </div>
+
+      <div class="point-between">
+        <span class="point__connector" aria-hidden="true"></span>
+        <button id="swap-btn" class="swap-btn" type="button" title="Tukar titik awal dan tujuan">⇅ Tukar</button>
+      </div>
+
+      <label class="section-label section-label--dark" for="end-input">Ke</label>
+      <div class="point point--end poi-search">
+        <span class="point__dot" aria-hidden="true"></span>
+        <input
+          id="end-input"
+          class="input"
+          type="search"
+          placeholder="Cari tujuan…"
+          autocomplete="off"
+          aria-autocomplete="list"
+          aria-controls="end-results"
+          aria-expanded="false"
+        >
+        <ul id="end-results" class="poi-results" role="listbox" hidden></ul>
+      </div>
+    </div>
+
+    <div class="route-form__options">
+      <label class="check check--dark" for="step-free">
+        <input id="step-free" type="checkbox">
+        <span>Akses tanpa tangga (lift saja)</span>
+      </label>
+    </div>
+
+    <button class="btn btn--primary btn--block" type="submit">Cari rute</button>
+  </form>
+
+  <div>
+    <p class="section-label section-label--dark">Ringkasan rute</p>
+    <div class="summary">
+      <p id="summary-time" class="summary__time">– mnt</p>
+      <p id="summary-meta" class="summary__meta">Pilih titik awal &amp; tujuan</p>
+    </div>
+  </div>
+
+  <div id="route-error" class="alert" role="alert" hidden></div>
+
+  <div class="steps">
+    <p class="section-label section-label--dark">Langkah</p>
+    <ol id="route-steps" class="steps__list"></ol>
+    <p id="steps-empty" class="steps__empty">Pilih titik awal dan tujuan untuk melihat petunjuk rute.</p>
+  </div>
+</aside>
+
+<main class="map-panel">
+  <div id="map" class="map"></div>
+  <nav id="building-switcher" class="map-chips" aria-label="Pilih gedung" hidden></nav>
+  <nav id="floor-switcher" class="floor-switcher" aria-label="Pilih lantai"></nav>
+  <div id="floor-badge" class="floor-badge">Memuat denah…</div>
+</main>
+{{ map_config|json_script:"map-config" }}
+{% endblock %}
+
+{% block map_scripts %}
+  <script src="{% static 'navigator/js/navigator.js' %}"></script>
+{% endblock %}

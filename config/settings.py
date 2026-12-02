@@ -68,10 +68,17 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "static/"
+FLOORPLANS_DIR = BASE_DIR / "static" / "floorplans"
+STATICFILES_DIRS = [
+    ("floorplans", FLOORPLANS_DIR),
+]
 STATIC_ROOT = BASE_DIR / "staticfiles"
+
+# Root directory scanned by `python manage.py import_graph`
+GRAPH_DATA_DIR = BASE_DIR / "data"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # --- Site branding (rendered by navigator.context_processors.site) ---
-SITE_BRAND = ("Fasilkom", "Nav")
-SITE_TAGLINE = "Navigasi Indoor Fasilkom"
+SITE_BRAND = ("Fakul", "Nav")
+SITE_TAGLINE = "Bringing easier Nav to large faculty buildings."

@@ -3,3 +3,7 @@ __pycache__/
 *.pyc
 db.sqlite3
 staticfiles/
+*.gpkg-shm
+*.gpkg-wal
+.qgis/
+.vscode/
