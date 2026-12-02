@@ -1,0 +1,11 @@
+{% extends "navigator/base.html" %}
+{% comment %}Base for full-screen map pages: loads MapLibre GL JS (map control only).{% endcomment %}
+{% load static %}
+{% block head_extra %}
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+{% endblock %}
+{% block scripts %}
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="{% static 'navigator/js/map_common.js' %}"></script>
+  {% block map_scripts %}{% endblock %}
+{% endblock %}

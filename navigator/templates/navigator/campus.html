@@ -1,0 +1,62 @@
+{% extends "navigator/base_map.html" %}
+{% load static %}
+{% block title %}Peta kampus — {{ site_name }}{% endblock %}
+{% block body_class %}app-layout{% endblock %}
+
+{% block body %}
+<aside class="sidebar">
+  <h1 class="sidebar__title">Universitas Indonesia</h1>
+
+  <form class="search" action="{% url 'navigator:campus' %}" method="get" role="search">
+    <label class="visually-hidden" for="campus-search">Cari gedung, ruangan, fasilitas</label>
+    <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="campus-search" class="input input--dark" type="search" name="q" value="{{ query }}" placeholder="Cari gedung, ruangan…" autocomplete="off">
+  </form>
+
+  <nav class="chips" aria-label="Filter fasilitas">
+    {% for chip in poi_filters %}
+      <a class="chip chip--dark{% if chip.active %} is-active{% endif %}" href="{{ chip.url }}"{% if chip.active %} aria-pressed="true"{% endif %}>{{ chip.label }}</a>
+    {% endfor %}
+  </nav>
+
+  <p class="section-label section-label--dark">LANDMARKS</p>
+  <ul class="zone-list">
+    {% for zone in zones %}
+      <li>
+        <a class="zone-list__item" href="{% url 'navigator:navigate' %}?zona={{ zone.slug }}">
+          <span>
+            <span class="zone-list__name">{{ zone.full_name }}</span>
+            <span class="zone-list__desc">{{ zone.description }}</span>
+          </span>
+          <span class="zone-list__chev" aria-hidden="true">›</span>
+        </a>
+      </li>
+    {% endfor %}
+    <li>
+      <a class="zone-list__item" href="{% url 'navigator:navigate' %}">
+        <span>
+          <span class="zone-list__name">Fasilkom (denah penuh)</span>
+          <span class="zone-list__desc">{{ zones|length }} zona</span>
+        </span>
+        <span class="zone-list__chev" aria-hidden="true">›</span>
+      </a>
+    </li>
+  </ul>
+</aside>
+
+<main class="map-panel">
+  <div id="campus-map" class="map"></div>
+  <nav class="map-chips" aria-label="Filter cepat">
+    {% for chip in poi_filters %}
+      {% if chip.slug != "tangga" %}
+        <a class="chip chip--light{% if chip.active %} is-active{% endif %}" href="{{ chip.url }}">{{ chip.label }}</a>
+      {% endif %}
+    {% endfor %}
+  </nav>
+</main>
+{{ map_config|json_script:"map-config" }}
+{% endblock %}
+
+{% block map_scripts %}
+  <script src="{% static 'navigator/js/campus_map.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,38 @@
+<PAMDataset>
+  <Metadata>
+    <MDI key="Software">Paint.NET 5.1.12</MDI>
+  </Metadata>
+  <Metadata domain="IMAGE_STRUCTURE">
+    <MDI key="INTERLEAVE">PIXEL</MDI>
+  </Metadata>
+  <PAMRasterBand band="1">
+    <Metadata>
+      <MDI key="STATISTICS_APPROXIMATE">YES</MDI>
+      <MDI key="STATISTICS_MINIMUM">131</MDI>
+      <MDI key="STATISTICS_MAXIMUM">255</MDI>
+      <MDI key="STATISTICS_MEAN">237.4657223796</MDI>
+      <MDI key="STATISTICS_STDDEV">25.411890785943</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">81.69</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="2">
+    <Metadata>
+      <MDI key="STATISTICS_APPROXIMATE">YES</MDI>
+      <MDI key="STATISTICS_MINIMUM">151</MDI>
+      <MDI key="STATISTICS_MAXIMUM">255</MDI>
+      <MDI key="STATISTICS_MEAN">242.35446175637</MDI>
+      <MDI key="STATISTICS_STDDEV">20.604000888516</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">81.69</MDI>
+    </Metadata>
+  </PAMRasterBand>
+  <PAMRasterBand band="3">
+    <Metadata>
+      <MDI key="STATISTICS_APPROXIMATE">YES</MDI>
+      <MDI key="STATISTICS_MINIMUM">131</MDI>
+      <MDI key="STATISTICS_MAXIMUM">255</MDI>
+      <MDI key="STATISTICS_MEAN">233.84189093484</MDI>
+      <MDI key="STATISTICS_STDDEV">23.00031026012</MDI>
+      <MDI key="STATISTICS_VALID_PERCENT">81.69</MDI>
+    </Metadata>
+  </PAMRasterBand>
+</PAMDataset>

@@ -1,0 +1,55 @@
+{% extends "navigator/base.html" %}
+{% block title %}Mulai navigasi — {{ site_name }}{% endblock %}
+
+{% block body %}
+<header class="topbar">
+  <div class="container topbar__inner">
+    {% include "navigator/partials/brand.html" %}
+    <a class="topbar__back" href="{% url 'navigator:home' %}">← Kembali</a>
+  </div>
+</header>
+
+<main class="container wizard">
+  <ol class="stepper" aria-label="Langkah">
+    {% for label in wizard_steps %}
+      <li class="stepper__item{% if forloop.counter == current_step %} is-active{% elif forloop.counter < current_step %} is-done{% endif %}"{% if forloop.counter == current_step %} aria-current="step"{% endif %}>
+        <span class="stepper__num">{{ forloop.counter }}</span>
+        <span class="stepper__label">{{ label }}</span>
+      </li>
+    {% endfor %}
+  </ol>
+
+  <form action="{% url 'navigator:navigate' %}" method="get" class="wizard__form">
+    <h1 class="wizard__title">Mau mulai dari zona mana?</h1>
+    <p class="lead">Pilih zona gedung Fasilkom. Kamu bisa pindah zona kapan saja di peta.</p>
+
+    <fieldset class="wizard__zones">
+      <legend class="visually-hidden">Zona</legend>
+      {{ form.zona }}
+    </fieldset>
+
+    <fieldset class="wizard__route">
+      <legend class="section-label">Tentukan rute</legend>
+      <div class="field-row">
+        <div class="field">
+          <label class="visually-hidden" for="{{ form.dari.id_for_label }}">{{ form.dari.label }}</label>
+          {{ form.dari }}
+        </div>
+        <div class="field">
+          <label class="visually-hidden" for="{{ form.ke.id_for_label }}">{{ form.ke.label }}</label>
+          {{ form.ke }}
+        </div>
+      </div>
+      <label class="check">
+        {{ form.tanpa_tangga }}
+        <span>{{ form.tanpa_tangga.label }}</span>
+      </label>
+    </fieldset>
+
+    <div class="btn-row">
+      <button class="btn btn--primary" type="submit">Lihat rute</button>
+      <a class="btn btn--outline" href="{% url 'navigator:campus' %}">Lihat map</a>
+    </div>
+  </form>
+</main>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "navigator/base.html" %}
+{% block title %}{{ site_name }} — Cari ruangan di Fasilkom{% endblock %}
+
+{% block body %}
+<header class="topbar">
+  <div class="container topbar__inner">
+    {% include "navigator/partials/brand.html" %}
+    <nav class="topbar__nav" aria-label="Navigasi utama">
+      <a href="#fitur">Fitur</a>
+      <a href="{% url 'navigator:campus' %}">Peta</a>
+      <a href="#tentang">Tentang</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container home">
+  <section class="hero">
+    <div class="hero__text">
+      <p class="eyebrow">{{ site_tagline }}</p>
+      <h1 class="hero__title">Cari ruangan di Fasilkom, tanpa nyasar.</h1>
+      <p class="lead">Petunjuk jalan dari ruang ke ruang, lengkap dengan lift dan tangga terdekat di semua lantai Zona 1, 2, dan 3.</p>
+
+      <form class="hero__form" action="{% url 'navigator:start' %}" method="get" role="search">
+        <label class="visually-hidden" for="hero-search">Cari ruangan</label>
+        <input id="hero-search" class="input input--pill" type="search" name="ke" placeholder="Cari ruangan, mis. Ruang 3.14" autocomplete="off">
+        <div class="btn-row">
+          <button class="btn btn--primary" type="submit">Mulai navigasi</button>
+          <a class="btn btn--outline" href="{% url 'navigator:campus' %}">Lihat map</a>
+        </div>
+      </form>
+    </div>
+
+    <div class="preview" aria-label="Pratinjau peta lantai">
+      <nav class="preview__floors" aria-label="Lantai">
+        {% for f in floors %}
+          <a class="preview__floor{% if forloop.first %} is-active{% endif %}" href="{% url 'navigator:navigate' %}?lantai={{ f.level }}">{{ f.label }}</a>
+        {% endfor %}
+      </nav>
+      <div class="preview__canvas">
+        <svg viewBox="0 0 400 230" role="img" aria-label="Contoh rute dari Ruang 3.01 ke Ruang 3.14">
+          <g class="plan-walls">
+            <rect x="6" y="6" width="388" height="218" rx="2"/>
+            <path d="M6 48 H150 M190 48 H394 M80 6 V48 M150 6 V48 M240 6 V48 M310 6 V48"/>
+            <path d="M6 150 H200 M240 150 H394 M60 150 V224 M120 150 V224 M200 150 V224 M290 150 V224 M340 150 V224"/>
+            <path d="M210 48 V110 M300 48 V90"/>
+            <rect x="130" y="160" width="40" height="50"/>
+            <path d="M134 168 H166 M134 176 H166 M134 184 H166 M134 192 H166 M134 200 H166"/>
+          </g>
+          <text class="plan-label plan-label--chip" x="20" y="26">Ruang 3.01</text>
+          <text class="plan-label" x="200" y="26">Tangga</text>
+          <text class="plan-label" x="176" y="190">Lift</text>
+          <text class="plan-label plan-label--chip-red" x="330" y="128">Ruang 3.14</text>
+          <path class="plan-route" d="M45 95 H215 V158 H350 V168"/>
+          <circle class="plan-start" cx="45" cy="95" r="8"/>
+          <circle class="plan-end" cx="350" cy="168" r="8"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section id="fitur" class="card-grid" aria-label="Fitur">
+    {% for feature in features %}
+      <article class="card">
+        <h2 class="card__title">{{ feature.title }}</h2>
+        <p class="card__body">{{ feature.body }}</p>
+      </article>
+    {% endfor %}
+  </section>
+
+  <section id="tentang" class="about">
+    <h2>Tentang</h2>
+    <p>{{ site_name }} adalah navigator kampus dan dalam gedung untuk Universitas Indonesia, terinspirasi oleh HKUST Path Advisor. Tahap pertama mencakup gedung Fasilkom; tahap berikutnya menghubungkan seluruh fakultas di kampus Depok.</p>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">© {% now "Y" %} {{ site_name }} · Universitas Indonesia, Depok</div>
+</footer>
+{% endblock %}

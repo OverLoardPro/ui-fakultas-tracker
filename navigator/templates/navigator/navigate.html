@@ -1,0 +1,78 @@
+{% extends "navigator/base_map.html" %}
+{% load static %}
+{% block title %}{{ floor.label }} · {{ zone.full_name }} — {{ site_name }}{% endblock %}
+{% block body_class %}app-layout{% endblock %}
+
+{% block body %}
+<aside class="sidebar">
+  <a class="sidebar__brand" href="{% url 'navigator:home' %}">{{ site_brand_main }} <span class="brand__accent">{{ site_brand_accent }}</span></a>
+
+  <form class="route-form" method="get" action="{% url 'navigator:navigate' %}">
+    {{ form.zona.as_hidden }}
+    <input type="hidden" name="lantai" value="{{ floor.level }}">
+
+    <div class="route-form__points">
+      <label class="section-label section-label--dark" for="{{ form.dari.id_for_label }}">Dari</label>
+      <div class="point point--start">
+        <span class="point__dot" aria-hidden="true"></span>
+        {{ form.dari }}
+      </div>
+      <span class="point__connector" aria-hidden="true"></span>
+      <label class="section-label section-label--dark" for="{{ form.ke.id_for_label }}">Ke</label>
+      <div class="point point--end">
+        <span class="point__dot" aria-hidden="true"></span>
+        {{ form.ke }}
+      </div>
+    </div>
+
+    <p class="section-label section-label--dark">Ringkasan rute</p>
+    <div class="summary">
+      <p class="summary__time">– mnt</p>
+      <p class="summary__meta">– m · {% if has_route %}Lantai 1 → Lantai 3{% else %}pilih titik awal &amp; tujuan{% endif %}</p>
+    </div>
+
+    <div class="route-form__options">
+      <label class="check check--dark">{{ form.tanpa_tangga }}<span>{{ form.tanpa_tangga.label }}</span></label>
+      <label class="check check--dark">{{ form.hindari_eskalator }}<span>{{ form.hindari_eskalator.label }}</span></label>
+    </div>
+
+    <button class="btn btn--primary btn--block" type="submit">Perbarui rute</button>
+  </form>
+
+  <div class="steps">
+    <p class="section-label section-label--dark">Langkah{% if has_route %} <span class="badge">Pratinjau</span>{% endif %}</p>
+    {% if steps %}
+      <ol class="steps__list">
+        {% for step in steps %}
+          <li class="steps__item"><span class="steps__num">{{ forloop.counter }}</span><span>{{ step }}</span></li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p class="steps__empty">Isi titik awal dan tujuan untuk melihat petunjuk langkah demi langkah.</p>
+    {% endif %}
+  </div>
+</aside>
+
+<main class="map-panel">
+  <div id="indoor-map" class="map"></div>
+
+  <nav class="map-chips" aria-label="Zona">
+    {% for z in zone_links %}
+      <a class="chip chip--light{% if z.active %} is-active{% endif %}" href="{{ z.url }}"{% if z.active %} aria-current="true"{% endif %}>{{ z.name }}</a>
+    {% endfor %}
+  </nav>
+
+  <nav class="floor-switcher" aria-label="Pilih lantai">
+    {% for f in floor_links %}
+      <a class="floor-switcher__btn{% if f.active %} is-active{% endif %}" href="{{ f.url }}" title="{{ f.label }}"{% if f.active %} aria-current="true"{% endif %}>{{ f.short }}</a>
+    {% endfor %}
+  </nav>
+
+  <div class="floor-badge">{{ floor.label }} · {{ zone.full_name }}</div>
+</main>
+{{ map_config|json_script:"map-config" }}
+{% endblock %}
+
+{% block map_scripts %}
+  <script src="{% static 'navigator/js/indoor_map.js' %}"></script>
+{% endblock %}

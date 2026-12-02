@@ -1,0 +1,8 @@
+<label class="zone-option" for="{{ widget.attrs.id }}">
+  {% include "django/forms/widgets/input.html" %}
+  <span class="zone-option__icon" aria-hidden="true"></span>
+  <span class="zone-option__text">
+    <span class="zone-option__name">{{ widget.label }}</span>
+    <span class="zone-option__desc">{{ widget.description }}</span>
+  </span>
+</label>
