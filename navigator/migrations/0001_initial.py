@@ -20,7 +20,7 @@ class Migration(migrations.Migration):
                 ('building_name', models.CharField(blank=True, max_length=100)),
                 ('floor_index', models.IntegerField()),
                 ('floor_label', models.CharField(max_length=20)),
-                ('image_url', models.CharField(help_text='Path relatif di folder static/ (mis. floorplans/<building_id>/<file>.png) atau URL.', max_length=500)),
+                ('image_url', models.CharField(help_text='Path relatif di folder static/ (e.g., floorplans/<building_id>/<file>.png) atau URL.', max_length=500)),
                 ('corners', models.JSONField(help_text='4 koordinat [lng, lat] berurutan: Top-Left, Top-Right, Bottom-Right, Bottom-Left.')),
             ],
             options={

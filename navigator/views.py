@@ -145,15 +145,6 @@ def campus(request):
         "navigator/campus.html",
         {
             "zones": zones,
-            "poi_filters": [
-                {
-                    "slug": slug,
-                    "label": label,
-                    "active": slug == active_poi,
-                    "url": _query(request, poi="" if slug == active_poi else slug),
-                }
-                for slug, label in data.POI_FILTERS
-            ],
             "query": query,
             "map_config": {
                 "center": center,

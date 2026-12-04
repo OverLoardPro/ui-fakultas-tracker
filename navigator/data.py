@@ -15,13 +15,6 @@ FLOORS = [
 ]
 DEFAULT_FLOOR = 1
 
-POI_FILTERS = [
-    ("lift", "Lift"),
-    ("tangga", "Tangga"),
-    ("toilet", "Toilet"),
-    ("kantin", "Kantin"),
-]
-
 FEATURES = [
     {
         "title": "Pathfinding ruang ke ruang",

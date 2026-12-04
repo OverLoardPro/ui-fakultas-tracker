@@ -19,13 +19,7 @@
     <input id="campus-search" class="input input--dark" type="search" name="q" value="{{ query }}" placeholder="Cari gedung, ruangan…" autocomplete="off">
   </form>
 
-  <nav class="chips" aria-label="Filter fasilitas">
-    {% for chip in poi_filters %}
-      <a class="chip chip--dark{% if chip.active %} is-active{% endif %}" href="{{ chip.url }}"{% if chip.active %} aria-pressed="true"{% endif %}>{{ chip.label }}</a>
-    {% endfor %}
-  </nav>
-
-  <p class="section-label section-label--dark">LANDMARKS</p>
+  <p class="section-label section-label--dark">BUILDINGS</p>
   <ul class="zone-list">
     {% for zone in zones %}
       <li>
@@ -45,14 +39,8 @@
 
 <main class="map-panel">
   <div id="campus-map" class="map"></div>
-  <nav class="map-chips" aria-label="Filter cepat">
-    {% for chip in poi_filters %}
-      {% if chip.slug != "tangga" %}
-        <a class="chip chip--light{% if chip.active %} is-active{% endif %}" href="{{ chip.url }}">{{ chip.label }}</a>
-      {% endif %}
-    {% endfor %}
-  </nav>
 </main>
+
 {{ map_config|json_script:"map-config" }}
 {% endblock %}
 
