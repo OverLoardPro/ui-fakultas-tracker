@@ -113,6 +113,14 @@ def _resolve_floorplan_image(
             if full.is_file():
                 return f"floorplans/{sub}/{fname}", full, True
 
+    if plans_root.is_dir():
+        rglob_candidates = [c for c in candidates if Path(c).suffix]
+        for fname in rglob_candidates:
+            matches = [m for m in sorted(plans_root.rglob(fname)) if m.is_file()]
+            if matches:
+                rel = matches[0].relative_to(plans_root).as_posix()
+                return f"floorplans/{rel}", matches[0], True
+
     default_fname = image_filename if has_ext else f"{image_filename}.png"
     fallback = plans_root / building_id / default_fname
     return f"floorplans/{building_id}/{default_fname}", fallback, False

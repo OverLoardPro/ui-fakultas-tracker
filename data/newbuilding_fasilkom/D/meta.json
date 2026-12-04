@@ -1,6 +1,6 @@
 {
-  "building_id": "FASILKOM-Z3",
-  "building_name": "Fasilkom New Building",
+  "building_id": "FASILKOM_NEW_BUILDING",
+  "building_name": "FASILKOM New Building",
   "floor_index": 1,
   "floor_label": "D",
   "image_filename": "floor_d",

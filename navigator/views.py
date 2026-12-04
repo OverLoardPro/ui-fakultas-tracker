@@ -1,6 +1,6 @@
 from collections import defaultdict
 
-from django.db.models import Avg
+from django.db.models import Avg, Q
 from django.shortcuts import render
 from django.urls import reverse
 
@@ -8,6 +8,7 @@ from . import data
 from .forms import RouteForm
 from .models import FloorOverlay, Node
 from .services.geo import EMPTY_DB_FALLBACK_CENTER, EMPTY_DB_FALLBACK_ZOOM
+from .services.pois import visible_nodes_qs
 
 TRUTHY = {"1", "true", "on", "yes"}
 
@@ -34,19 +35,20 @@ def _initial_viewport() -> tuple[dict[str, float], float]:
 
 
 def _active_zones() -> list[dict]:
-    """Build zone list from imported FloorOverlay buildings, merged with default fallback zones."""
+    """Build building/zone cards strictly from imported FloorOverlay records in SQLite."""
     overlays = list(FloorOverlay.objects.all())
     if not overlays:
-        return list(data.ZONES)
+        return []
 
     grouped: dict[str, list[FloorOverlay]] = defaultdict(list)
     for ov in overlays:
         grouped[ov.building_id].append(ov)
 
     zones: list[dict] = []
-    seen_slugs: set[str] = set()
     for b_id, b_overlays in grouped.items():
-        center = b_overlays[0].center()
+        centers = [ov.center() for ov in b_overlays]
+        avg_lng = sum(c["lng"] for c in centers) / len(centers)
+        avg_lat = sum(c["lat"] for c in centers) / len(centers)
         name = next((ov.building_name for ov in b_overlays if ov.building_name), b_id)
         count = len(b_overlays)
         zones.append(
@@ -55,15 +57,10 @@ def _active_zones() -> list[dict]:
                 "name": name,
                 "full_name": name,
                 "description": f"{count} lantai tersedia",
-                "lng": center["lng"],
-                "lat": center["lat"],
+                "lng": avg_lng,
+                "lat": avg_lat,
             }
         )
-        seen_slugs.add(b_id.lower())
-
-    for fallback in data.ZONES:
-        if fallback["slug"].lower() not in seen_slugs:
-            zones.append(fallback)
 
     return zones
 
@@ -97,7 +94,7 @@ def home(request):
 def start(request):
     """Start wizard: choose building/zone and optional origin/destination, submits to /navigasi/."""
     zones = _active_zones()
-    initial = {"zona": zones[0]["slug"]}
+    initial = {"zona": zones[0]["slug"]} if zones else {}
     for key in ("zona", "dari", "ke"):
         if request.GET.get(key):
             initial[key] = request.GET[key]
@@ -105,6 +102,7 @@ def start(request):
         request,
         "navigator/start.html",
         {
+            "zones": zones,
             "form": RouteForm(initial=initial, zones=zones),
             "wizard_steps": data.WIZARD_STEPS,
             "current_step": 1,
@@ -113,9 +111,35 @@ def start(request):
 
 
 def campus(request):
-    zones = _active_zones()
+    all_zones = _active_zones()
     active_poi = request.GET.get("poi", "")
-    center = {"lng": zones[0]["lng"], "lat": zones[0]["lat"]} if zones else data.MAP_CENTER
+    query = (request.GET.get("q") or "").strip()
+
+    if query:
+        q_low = query.lower()
+        matching_buildings = set(
+            visible_nodes_qs()
+            .filter(Q(name__icontains=query) | Q(keywords__icontains=query))
+            .exclude(building_id__isnull=True)
+            .values_list("building_id", flat=True)
+        )
+        zones = [
+            z
+            for z in all_zones
+            if q_low in z["name"].lower()
+            or q_low in z["full_name"].lower()
+            or q_low in z["slug"].lower()
+            or z["slug"] in matching_buildings
+        ]
+    else:
+        zones = all_zones
+
+    center_pool = zones or all_zones
+    center = (
+        {"lng": center_pool[0]["lng"], "lat": center_pool[0]["lat"]}
+        if center_pool
+        else EMPTY_DB_FALLBACK_CENTER
+    )
     return render(
         request,
         "navigator/campus.html",
@@ -130,7 +154,7 @@ def campus(request):
                 }
                 for slug, label in data.POI_FILTERS
             ],
-            "query": request.GET.get("q", ""),
+            "query": query,
             "map_config": {
                 "center": center,
                 "zoom": data.CAMPUS_ZOOM,
@@ -183,7 +207,8 @@ def index(request):
 def navigate_preview(request):
     """Static design preview of the indoor navigator template (navigate.html)."""
     zones = _active_zones()
-    form = RouteForm(request.GET or None, initial={"zona": zones[0]["slug"]}, zones=zones)
+    initial = {"zona": zones[0]["slug"]} if zones else {}
+    form = RouteForm(request.GET or None, initial=initial, zones=zones)
     route = form.cleaned_data if form.is_bound and form.is_valid() else {}
 
     zone = data.get_zone(route.get("zona") or request.GET.get("zona"), zones=zones)

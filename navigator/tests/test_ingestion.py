@@ -33,10 +33,14 @@ class WorkspaceIngestionTests(TestCase):
         call_command("import_graph", stdout=cls.out)
 
     def test_auto_discovers_workspace_floor_package(self):
-        nodes_file = Path(settings.GRAPH_DATA_DIR) / "FASILKOM-NB" / "D" / "nodes.geojson"
-        expected_pois = len(json.loads(nodes_file.read_text(encoding="utf-8"))["features"])
+        nodes_files = sorted(Path(settings.GRAPH_DATA_DIR).rglob("nodes.geojson"))
+        self.assertGreaterEqual(len(nodes_files), 1)
+        expected_pois = sum(
+            len(json.loads(nf.read_text(encoding="utf-8"))["features"])
+            for nf in nodes_files
+        )
 
-        self.assertEqual(FloorOverlay.objects.count(), 1)
+        self.assertEqual(FloorOverlay.objects.count(), len(nodes_files))
         self.assertEqual(Node.objects.exclude(node_type="hallway").count(), expected_pois)
         self.assertNotIn("WARNING", self.out.getvalue())
 

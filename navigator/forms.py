@@ -1,6 +1,5 @@
 from django import forms
 
-from . import data
 from .widgets import ZoneCardSelect
 
 
@@ -33,8 +32,8 @@ class RouteForm(forms.Form):
 
     def __init__(self, *args, zones=None, **kwargs):
         super().__init__(*args, **kwargs)
-        zone_list = zones or data.ZONES
-        self._default_zone = zone_list[0]["slug"]
+        zone_list = list(zones or [])
+        self._default_zone = zone_list[0]["slug"] if zone_list else ""
         self.fields["zona"].choices = [(z["slug"], z["name"]) for z in zone_list]
         self.fields["zona"].initial = self._default_zone
         self.fields["zona"].widget.descriptions = {z["slug"]: z["description"] for z in zone_list}

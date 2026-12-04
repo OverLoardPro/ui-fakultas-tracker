@@ -25,7 +25,11 @@
 
     <fieldset class="wizard__zones">
       <legend class="visually-hidden">Zona</legend>
-      {{ form.zona }}
+      {% if zones %}
+        {{ form.zona }}
+      {% else %}
+        <p class="lead">Belum ada gedung yang tersedia. Jalankan <code>python manage.py import_graph</code> terlebih dahulu.</p>
+      {% endif %}
     </fieldset>
 
     <fieldset class="wizard__route">

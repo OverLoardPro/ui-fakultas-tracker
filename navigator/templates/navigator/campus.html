@@ -37,16 +37,9 @@
           <span class="zone-list__chev" aria-hidden="true">›</span>
         </a>
       </li>
+    {% empty %}
+      <li class="steps__empty">Belum ada gedung yang tersedia.</li>
     {% endfor %}
-    <li>
-      <a class="zone-list__item" href="{% url 'navigator:navigate' %}">
-        <span>
-          <span class="zone-list__name">Fasilkom (denah penuh)</span>
-          <span class="zone-list__desc">{{ zones|length }} zona</span>
-        </span>
-        <span class="zone-list__chev" aria-hidden="true">›</span>
-      </a>
-    </li>
   </ul>
 </aside>
 

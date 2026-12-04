@@ -1,31 +1,11 @@
 """
-Default UI content and fallback metadata for landing, wizard, and campus pages.
-When FloorOverlay records exist in SQLite, views merge or prefer real building data.
+Static UI copy and display defaults for landing, wizard, and campus pages.
+Buildings/zones are loaded dynamically from SQLite FloorOverlay records.
 """
 
 MAP_CENTER = {"lng": 106.82749, "lat": -6.37029}
 CAMPUS_ZOOM = 17.5
 INDOOR_ZOOM = 19.5
-
-ZONES = [
-    {
-        "slug": "FASILKOM-Z3",
-        "name": "Fasilkom New Building",
-        "full_name": "Fasilkom New Building",
-        "description": "Gedung baru Fasilkom UI",
-        "lng": 106.82749,
-        "lat": -6.37029,
-    },
-    {
-        "slug": "fasilkom-lama",
-        "name": "Fasilkom Gedung Lama",
-        "full_name": "Fasilkom Gedung Lama",
-        "description": "Gedung A & B Fasilkom UI",
-        "lng": 106.82670,
-        "lat": -6.36450,
-    },
-]
-DEFAULT_ZONE = ZONES[0]["slug"]
 
 FLOORS = [
     {"level": 3, "label": "Lantai 3", "short": "3"},
@@ -67,8 +47,17 @@ WIZARD_STEPS = ["Pilih zona", "Tentukan rute", "Lihat peta"]
 
 
 def get_zone(slug: str | None, zones: list[dict] | None = None) -> dict:
-    pool = zones or ZONES
-    return next((z for z in pool if z["slug"] == slug), pool[0])
+    pool = list(zones or [])
+    if pool:
+        return next((z for z in pool if z["slug"] == slug), pool[0])
+    return {
+        "slug": "",
+        "name": "Belum ada gedung",
+        "full_name": "Belum ada gedung",
+        "description": "",
+        "lng": MAP_CENTER["lng"],
+        "lat": MAP_CENTER["lat"],
+    }
 
 
 def get_floor(level) -> dict:

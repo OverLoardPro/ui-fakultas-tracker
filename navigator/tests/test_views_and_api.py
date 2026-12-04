@@ -12,6 +12,10 @@ class EmptyDatabaseViewTests(TestCase):
             with self.subTest(url=url):
                 self.assertEqual(self.client.get(url).status_code, 200)
 
+        peta_html = self.client.get("/peta/").content.decode()
+        self.assertNotIn("Fasilkom Gedung Lama", peta_html)
+        self.assertNotIn("Fasilkom (denah penuh)", peta_html)
+
         floors = self.client.get("/api/floors/").json()
         self.assertEqual(floors, {"floors": [], "buildings": []})
         pois = self.client.get("/api/pois/").json()
@@ -31,6 +35,7 @@ class PopulatedApiAndViewTests(TestCase):
             "/mulai/?ke=Canteen",
             "/peta/",
             "/peta/?poi=lift",
+            "/peta/?q=Canteen",
             "/navigasi/",
             "/navigasi/?dari=Plaza+Lift&ke=Canteen&tanpa_tangga=on",
             "/map/",
@@ -43,6 +48,18 @@ class PopulatedApiAndViewTests(TestCase):
         nav_resp = self.client.get("/navigasi/")
         self.assertIn(b"map-config", nav_resp.content)
 
+    def test_campus_and_wizard_are_strictly_database_driven(self):
+        peta_html = self.client.get("/peta/").content.decode()
+        self.assertIn("Fasilkom New Building", peta_html)
+        self.assertIn("1 lantai tersedia", peta_html)
+        self.assertNotIn("Fasilkom Gedung Lama", peta_html)
+        self.assertNotIn("Fasilkom (denah penuh)", peta_html)
+
+        mulai_html = self.client.get("/mulai/").content.decode()
+        self.assertIn("Fasilkom New Building", mulai_html)
+        self.assertIn("1 lantai tersedia", mulai_html)
+        self.assertNotIn("Fasilkom Gedung Lama", mulai_html)
+
     def test_floors_api_returns_overlay_and_building_group(self):
         resp = self.client.get("/api/floors/")
         self.assertEqual(resp.status_code, 200)
@@ -51,7 +68,8 @@ class PopulatedApiAndViewTests(TestCase):
         self.assertEqual(len(payload["buildings"]), 1)
         floor = payload["floors"][0]
         self.assertEqual(len(floor["corners"]), 4)
-        self.assertTrue(floor["image_url"].endswith("/floorplans/FASILKOM-NB/floor_d.png"))
+        self.assertIn("/floorplans/", floor["image_url"])
+        self.assertTrue(floor["image_url"].endswith(".png"))
 
     def test_pois_search_excludes_hallways_and_validates_floor_param(self):
         resp = self.client.get("/api/pois/?q=toilet")
