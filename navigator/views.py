@@ -112,7 +112,6 @@ def start(request):
 
 def campus(request):
     all_zones = _active_zones()
-    active_poi = request.GET.get("poi", "")
     query = (request.GET.get("q") or "").strip()
 
     if query:

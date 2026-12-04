@@ -4,7 +4,7 @@ from . import api, views
 
 app_name = "navigator"
 
-urlpatterns = [
+urlpatterns = [ #fix duplicate url
     path("", views.home, name="home"),
     path("beranda/", views.home, name="beranda"),
     path("mulai/", views.start, name="start"),
