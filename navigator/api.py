@@ -82,7 +82,9 @@ def pois(request):
 
     query = (request.GET.get("q") or "").strip()
     if query:
-        qs = qs.filter(Q(name__icontains=query) | Q(keywords__icontains=query))
+        qs = qs.filter(
+            Q(node_id__iexact=query) | Q(name__icontains=query) | Q(keywords__icontains=query)
+            )
 
     labels = poi_label_map()
     nodes = list(qs)

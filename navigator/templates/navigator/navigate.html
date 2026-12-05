@@ -1,6 +1,6 @@
 {% extends "navigator/base_map.html" %}
 {% load static %}
-{% block title %}{{ floor.label }} · {{ zone.full_name }} — {{ site_name }}{% endblock %}
+{% block title %}{{ floor.label }} · {{ building.full_name }} — {{ site_name }}{% endblock %}
 {% block body_class %}app-layout{% endblock %}
 
 {% block body %}
@@ -8,7 +8,7 @@
   <a class="sidebar__brand" href="{% url 'navigator:home' %}">{{ site_brand_main }} <span class="brand__accent">{{ site_brand_accent }}</span></a>
 
   <form class="route-form" method="get" action="{% url 'navigator:navigate' %}">
-    {{ form.zona.as_hidden }}
+    {{ form.building.as_hidden }}
     <input type="hidden" name="lantai" value="{{ floor.level }}">
 
     <div class="route-form__points">
@@ -56,9 +56,9 @@
 <main class="map-panel">
   <div id="indoor-map" class="map"></div>
 
-  <nav class="map-chips" aria-label="Zona">
-    {% for z in zone_links %}
-      <a class="chip chip--light{% if z.active %} is-active{% endif %}" href="{{ z.url }}"{% if z.active %} aria-current="true"{% endif %}>{{ z.name }}</a>
+  <nav class="map-chips" aria-label="building">
+    {% for b in building_links %}
+      <a class="chip chip--light{% if b.active %} is-active{% endif %}" href="{{ b.url }}"{% if b.active %} aria-current="true"{% endif %}>{{ b.name }}</a>
     {% endfor %}
   </nav>
 
@@ -68,7 +68,7 @@
     {% endfor %}
   </nav>
 
-  <div class="floor-badge">{{ floor.label }} · {{ zone.full_name }}</div>
+  <div class="floor-badge">{{ floor.label }} · {{ building.full_name }}</div>
 </main>
 {{ map_config|json_script:"map-config" }}
 {% endblock %}

@@ -1,6 +1,6 @@
 """
 Static UI copy and display defaults for landing, wizard, and campus pages.
-Buildings/zones are loaded dynamically from SQLite FloorOverlay records.
+Buildings are loaded dynamically from SQLite FloorOverlay records.
 """
 
 MAP_CENTER = {"lng": 106.82749, "lat": -6.37029}
@@ -36,13 +36,13 @@ SAMPLE_STEPS = [
     "Ikuti koridor menuju ruangan tujuan",
 ]
 
-WIZARD_STEPS = ["Pilih zona", "Tentukan rute", "Lihat peta"]
+WIZARD_STEPS = ["Pilih building", "Tentukan rute", "Lihat peta"]
 
 
-def get_zone(slug: str | None, zones: list[dict] | None = None) -> dict:
-    pool = list(zones or [])
+def get_building(slug: str | None, buildings: list[dict] | None = None) -> dict:
+    pool = list(buildings or [])
     if pool:
-        return next((z for z in pool if z["slug"] == slug), pool[0])
+        return next((b for b in pool if b["slug"] == slug), pool[0])
     return {
         "slug": "",
         "name": "Belum ada gedung",

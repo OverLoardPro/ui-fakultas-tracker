@@ -19,7 +19,7 @@ python -m venv .venv
 | URL | Screen |
 | --- | --- |
 | `/` (and `/beranda/`) | Landing page with search, floor preview, and features |
-| `/mulai/` | Start wizard to select building/zone, origin/destination, and step-free option |
+| `/mulai/` | Start wizard to select building, origin/destination, and step-free option |
 | `/peta/` | Campus overview map with landmark cards and facility filters |
 | `/navigasi/` (and `/map/`) | Interactive indoor waypoint navigator (georeferenced PNG overlay, POI search, NetworkX routing) |
 | `/admin/` | Django Admin (`FloorOverlay`, `Node`, `Edge`) |

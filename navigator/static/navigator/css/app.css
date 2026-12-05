@@ -1,6 +1,4 @@
-/* =========================================================
-   FasilkomNav — design tokens & components
-   ========================================================= */
+/* Design tokens & components */
 :root {
   --blue: #1f6feb;
   --blue-600: #1a5fd0;
@@ -45,7 +43,7 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 
 :focus-visible { outline: 3px solid rgba(31, 111, 235, .45); outline-offset: 2px; }
 
-/* ---------- Brand / top bar ---------- */
+/* Brand / top bar */
 .brand, .sidebar__brand { font-weight: 800; font-size: 1.25rem; letter-spacing: -.01em; }
 .brand__accent { color: var(--blue); }
 
@@ -55,7 +53,7 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .topbar__nav a:hover, .topbar__back:hover { color: var(--blue); }
 .topbar__back { color: var(--blue); font-weight: 500; font-size: .95rem; }
 
-/* ---------- Typography helpers ---------- */
+/* Typography helpers */
 .eyebrow {
   color: var(--blue); font-weight: 700; font-size: .78rem;
   text-transform: uppercase; letter-spacing: .04em; margin-bottom: 12px;
@@ -67,7 +65,7 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 }
 .section-label--dark { color: var(--dark-muted); }
 
-/* ---------- Form controls ---------- */
+/* Form controls */
 .input {
   width: 100%; height: 46px; padding: 0 16px;
   font: inherit; font-size: .95rem; color: var(--ink);
@@ -109,7 +107,7 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .chip--light:hover { color: var(--blue); }
 .chip--light.is-active { background: var(--blue); color: #fff; }
 
-/* ---------- Cards ---------- */
+/* Cards */
 .card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 20px; }
 .card {
   display: block; background: var(--surface); border: 1.5px solid transparent;
@@ -121,9 +119,7 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .card--link { transition: border-color .15s, transform .15s; }
 .card--link:hover { border-color: var(--blue); transform: translateY(-2px); }
 
-/* =========================================================
-   Landing
-   ========================================================= */
+/* Landing*/
 .home { padding-block: 32px 48px; }
 .hero { display: grid; grid-template-columns: 1fr 1.1fr; gap: 32px; align-items: center; }
 .hero__title { font-size: clamp(2rem, 3.4vw, 2.6rem); font-weight: 800; line-height: 1.2; letter-spacing: -.02em; margin-bottom: 16px; }
@@ -157,9 +153,30 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .about p { color: var(--muted); line-height: 1.7; }
 .footer { border-top: 1px solid var(--line); padding: 20px 0; color: var(--muted); font-size: .85rem; background: var(--surface); }
 
-/* =========================================================
-   Start wizard
-   ========================================================= */
+/* Autocomplete Combobox */
+.combo { position: relative; }
+.combo-list {
+  position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 20;
+  margin: 0; padding: 6px; list-style: none;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); box-shadow: var(--shadow);
+  max-height: 260px; overflow-y: auto;
+}
+.combo-list__btn {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 12px; border: 0; border-radius: 6px;
+  background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+}
+.combo-list__btn:hover, .combo-list__btn.is-active { background: var(--blue-50); }
+.combo-list__title { font-weight: 600; font-size: .92rem; }
+.combo-list__sub { display: block; font-size: .78rem; color: var(--muted); margin-top: 2px; }
+.floor-tag {
+  flex: none; padding: 2px 8px; border-radius: 6px;
+  background: var(--blue-50); border: 1px solid #bfd4fb;
+  color: var(--blue); font-weight: 700; font-size: .78rem;
+}
+
+/* Start wizard*/
 .wizard { padding-block: 28px 56px; }
 .stepper { display: flex; justify-content: center; align-items: center; list-style: none; padding: 0; margin: 0 0 40px; gap: 0; }
 .stepper__item { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .9rem; }
@@ -174,31 +191,43 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .stepper__item.is-active .stepper__num { background: var(--blue); border-color: var(--blue); color: #fff; }
 
 .wizard__title { font-size: clamp(1.8rem, 3vw, 2.3rem); font-weight: 800; letter-spacing: -.02em; margin-bottom: 10px; }
-.wizard__zones { margin: 28px 0 32px; }
+.wizard__buildings { margin: 28px 0 32px; }
 
-.zone-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-.zone-option {
+.building-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.building-option {
   position: relative; display: flex; align-items: center; gap: 14px;
   padding: 18px 16px; min-height: 92px; cursor: pointer;
   background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--radius);
   transition: border-color .15s, background .15s;
 }
-.zone-option:hover { border-color: #a9c3f5; }
-.zone-option__input { position: absolute; opacity: 0; pointer-events: none; }
-.zone-option__icon { flex: none; width: 56px; height: 56px; border-radius: 50%; background: #dbe7fb; transition: background .15s; }
-.zone-option__text { display: grid; gap: 6px; }
-.zone-option__name { font-weight: 600; font-size: 1.1rem; }
-.zone-option__desc { color: var(--muted); font-size: .9rem; }
-.zone-option:has(input:checked) { border-color: #9dbcf3; background: var(--blue-50); }
-.zone-option:has(input:checked) .zone-option__icon { background: var(--blue); }
-.zone-option:has(input:focus-visible) { outline: 3px solid rgba(31, 111, 235, .45); outline-offset: 2px; }
+.building-option:hover { border-color: #a9c3f5; }
+.building-option__input { position: absolute; opacity: 0; pointer-events: none; }
+.building-option__icon {
+  flex: none; width: 56px; height: 56px; border-radius: 50%;
+  display: grid; place-items: center; overflow: hidden;
+  background: #dbe7fb; transition: background .15s, border-color .15s, box-shadow .15s;
+}
+.building-option__icon--has-img {
+  background: var(--surface); border: 1.5px solid var(--line);
+}
+.building-option__img {
+  width: 100%; height: 100%; object-fit: contain; padding: 5px; display: block;
+}
+.building-option__text { display: grid; gap: 6px; }
+.building-option__name { font-weight: 600; font-size: 1.1rem; }
+.building-option__desc { color: var(--muted); font-size: .9rem; }
+.building-option:has(input:checked) { border-color: #9dbcf3; background: var(--blue-50); }
+.building-option:has(input:checked) .building-option__icon { background: var(--blue); }
+.building-option:has(input:checked) .building-option__icon--has-img {
+  background: var(--surface); border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(31, 111, 235, .18);
+}
+.building-option:has(input:focus-visible) { outline: 3px solid rgba(31, 111, 235, .45); outline-offset: 2px; }
 
 .wizard__route { margin-bottom: 28px; }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 18px; }
 
-/* =========================================================
-   App layout (campus map + indoor navigator)
-   ========================================================= */
+/* App layout (campus map + indoor navigator)*/
 .app-layout { height: 100vh; overflow: hidden; display: grid; grid-template-columns: 280px 1fr; gap: 10px; padding: 0 10px 0 0; }
 
 .sidebar {
@@ -213,16 +242,16 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .search__icon { position: absolute; left: 14px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); fill: none; stroke: var(--dark-muted); stroke-width: 2; }
 .search .input { padding-left: 42px; }
 
-.zone-list { list-style: none; padding: 0; margin: -8px 0 0; display: grid; gap: 10px; }
-.zone-list__item {
+.building-list { list-style: none; padding: 0; margin: -8px 0 0; display: grid; gap: 10px; }
+.building-list__item {
   display: flex; align-items: center; justify-content: space-between;
   padding: 14px 14px; background: var(--dark-2); border-radius: var(--radius-sm);
   transition: background .15s;
 }
-.zone-list__item:hover { background: var(--dark-3); }
-.zone-list__name { display: block; font-weight: 600; font-size: .95rem; color: #fff; }
-.zone-list__desc { display: block; font-size: .82rem; color: var(--dark-muted); margin-top: 3px; }
-.zone-list__chev { font-size: 1.4rem; color: var(--dark-muted); }
+.building-list__item:hover { background: var(--dark-3); }
+.building-list__name { display: block; font-weight: 600; font-size: .95rem; color: #fff; }
+.building-list__desc { display: block; font-size: .82rem; color: var(--dark-muted); margin-top: 3px; }
+.building-list__chev { font-size: 1.4rem; color: var(--dark-muted); }
 
 .map-panel { position: relative; margin: 10px 0; border-radius: var(--radius); overflow: hidden; background: #e9edf3; box-shadow: var(--shadow); }
 .map { position: absolute; inset: 0; }
@@ -245,7 +274,7 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
   padding: 12px 18px; font-weight: 600; font-size: .92rem;
 }
 
-/* ---------- Navigator sidebar ---------- */
+/*  Navigator sidebar  */
 .route-form { display: flex; flex-direction: column; gap: 18px; }
 .route-form__points { display: flex; flex-direction: column; }
 .point { position: relative; }
@@ -285,15 +314,13 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 /* MapLibre tweaks */
 .maplibregl-ctrl-group { border-radius: var(--radius-sm) !important; box-shadow: var(--shadow) !important; }
 .maplibregl-ctrl-group button { width: 40px !important; height: 40px !important; }
-.zone-popup__name { font-weight: 700; font-size: .9rem; }
-.zone-popup__desc { color: var(--muted); font-size: .8rem; margin-top: 2px; }
+.building-popup__name { font-weight: 700; font-size: .9rem; }
+.building-popup__desc { color: var(--muted); font-size: .8rem; margin-top: 2px; }
 
-/* =========================================================
-   Responsive
-   ========================================================= */
+/*Responsive*/
 @media (max-width: 900px) {
   .hero { grid-template-columns: 1fr; }
-  .card-grid, .zone-grid { grid-template-columns: 1fr; }
+  .card-grid, .building-grid { grid-template-columns: 1fr; }
   .field-row { grid-template-columns: 1fr; }
   .topbar__nav { gap: 20px; }
   .stepper__item + .stepper__item::before { width: 32px; margin: 0 8px; }
@@ -306,9 +333,7 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 }
 
 
-/* =========================================================
-   Interactive routing controls & sidebar sub-navigation
-   ========================================================= */
+/* Interactive routing controls & sidebar sub-navigation */
 .sidebar__subnav {
   display: flex; flex-wrap: wrap; gap: 12px; margin-top: -10px;
   font-size: .82rem; font-weight: 500; color: var(--dark-muted);

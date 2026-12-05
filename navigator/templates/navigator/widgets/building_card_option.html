@@ -1,0 +1,12 @@
+<label class="building-option" for="{{ widget.attrs.id }}">
+  {% include "django/forms/widgets/input.html" %}
+  <span class="building-option__icon{% if widget.icon_url %} building-option__icon--has-img{% endif %}" aria-hidden="true">
+    {% if widget.icon_url %}
+      <img class="building-option__img" src="{{ widget.icon_url }}" alt="">
+    {% endif %}
+  </span>
+  <span class="building-option__text">
+    <span class="building-option__name">{{ widget.label }}</span>
+    <span class="building-option__desc">{{ widget.description }}</span>
+  </span>
+</label>

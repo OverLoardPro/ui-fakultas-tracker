@@ -1,8 +1,8 @@
 /*
  * Indoor navigator map.
- * Design phase: OSM basemap centred on the selected zone.
+ * Design phase: OSM basemap centred on the selected building.
  * Later: fetch() the floor plan overlay / GeoJSON and route for
- * config.zone + config.floor, and swap floors without a page reload.
+ * config.building + config.floor, and swap floors without a page reload.
  */
 (function () {
   "use strict";

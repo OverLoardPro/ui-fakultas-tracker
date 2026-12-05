@@ -20,15 +20,15 @@
   </form>
 
   <p class="section-label section-label--dark">BUILDINGS</p>
-  <ul class="zone-list">
-    {% for zone in zones %}
+  <ul class="building-list">
+    {% for building in buildings %}
       <li>
-        <a class="zone-list__item" href="{% url 'navigator:navigate' %}?zona={{ zone.slug }}">
+        <a class="building-list__item" href="{% url 'navigator:navigate' %}?building={{ building.slug }}">
           <span>
-            <span class="zone-list__name">{{ zone.full_name }}</span>
-            <span class="zone-list__desc">{{ zone.description }}</span>
+            <span class="building-list__name">{{ building.full_name }}</span>
+            <span class="building-list__desc">{{ building.description }}</span>
           </span>
-          <span class="zone-list__chev" aria-hidden="true">›</span>
+          <span class="building-list__chev" aria-hidden="true">›</span>
         </a>
       </li>
     {% empty %}

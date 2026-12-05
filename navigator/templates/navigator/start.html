@@ -1,6 +1,6 @@
 {% extends "navigator/base.html" %}
+{% load static %}
 {% block title %}Mulai navigasi — {{ site_name }}{% endblock %}
-
 {% block body %}
 <header class="topbar">
   <div class="container topbar__inner">
@@ -20,13 +20,13 @@
   </ol>
 
   <form action="{% url 'navigator:navigate' %}" method="get" class="wizard__form">
-    <h1 class="wizard__title">Mau mulai dari zona mana?</h1>
-    <p class="lead">Pilih zona gedung Fasilkom. Kamu bisa pindah zona kapan saja di peta.</p>
+    <h1 class="wizard__title">Mau mulai dari gedung mana?</h1>
+    <p class="lead">Pilih gedung Fakultasmu. Kamu bisa  kapan saja di peta.</p>
 
-    <fieldset class="wizard__zones">
-      <legend class="visually-hidden">Zona</legend>
-      {% if zones %}
-        {{ form.zona }}
+    <fieldset class="wizard__buildings">
+      <legend class="visually-hidden">building</legend>
+      {% if buildings %}
+        {{ form.building }}
       {% else %}
         <p class="lead">Belum ada gedung yang tersedia. Jalankan <code>python manage.py import_graph</code> terlebih dahulu.</p>
       {% endif %}
@@ -34,16 +34,22 @@
 
     <fieldset class="wizard__route">
       <legend class="section-label">Tentukan rute</legend>
+
       <div class="field-row">
-        <div class="field">
+        <div class="field combo">
           <label class="visually-hidden" for="{{ form.dari.id_for_label }}">{{ form.dari.label }}</label>
           {{ form.dari }}
+          <input type="hidden" name="start" id="start-node-id">
+          <ul id="dari-results" class="combo-list" role="listbox" hidden></ul>
         </div>
-        <div class="field">
+        <div class="field combo">
           <label class="visually-hidden" for="{{ form.ke.id_for_label }}">{{ form.ke.label }}</label>
           {{ form.ke }}
+          <input type="hidden" name="end" id="end-node-id">
+          <ul id="ke-results" class="combo-list" role="listbox" hidden></ul>
         </div>
       </div>
+
       <label class="check">
         {{ form.tanpa_tangga }}
         <span>{{ form.tanpa_tangga.label }}</span>
@@ -56,4 +62,8 @@
     </div>
   </form>
 </main>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'navigator/js/wizard_combo.js' %}"></script>
 {% endblock %}

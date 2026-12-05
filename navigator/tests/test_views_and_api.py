@@ -1,9 +1,12 @@
+import tempfile
 from io import StringIO
+from pathlib import Path
 
 from django.core.management import call_command
 from django.test import TestCase
 
-from navigator.models import Node
+from navigator.models import FloorOverlay, Node
+from navigator.services.icons import find_building_icon
 
 
 class EmptyDatabaseViewTests(TestCase):
@@ -50,15 +53,43 @@ class PopulatedApiAndViewTests(TestCase):
 
     def test_campus_and_wizard_are_strictly_database_driven(self):
         peta_html = self.client.get("/peta/").content.decode()
-        self.assertIn("Fasilkom New Building", peta_html)
-        self.assertIn("1 lantai tersedia", peta_html)
+        self.assertIn("fasilkom new building", peta_html.lower())
+        self.assertIn("1 floor", peta_html)
         self.assertNotIn("Fasilkom Gedung Lama", peta_html)
         self.assertNotIn("Fasilkom (denah penuh)", peta_html)
 
         mulai_html = self.client.get("/mulai/").content.decode()
-        self.assertIn("Fasilkom New Building", mulai_html)
-        self.assertIn("1 lantai tersedia", mulai_html)
+        self.assertIn("fasilkom new building", mulai_html.lower())
+        self.assertIn("1 floor", mulai_html)
         self.assertNotIn("Fasilkom Gedung Lama", mulai_html)
+
+    def test_wizard_renders_building_icon_and_endpoint_serves_image(self):
+        building_id = FloorOverlay.objects.first().building_id
+        mulai_html = self.client.get("/mulai/").content.decode()
+        self.assertIn("building-option__icon--has-img", mulai_html)
+        self.assertIn(f"/building-icon/{building_id}/", mulai_html)
+
+        icon_resp = self.client.get(f"/building-icon/{building_id}/")
+        self.assertEqual(icon_resp.status_code, 200)
+        self.assertEqual(icon_resp["Content-Type"], "image/png")
+        icon_resp.close()
+
+        self.assertEqual(self.client.get("/building-icon/does-not-exist/").status_code, 404)
+
+    def test_find_building_icon_supports_custom_png_name_and_missing_fallback(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            b_with_custom = root / "ft_ui"
+            b_with_custom.mkdir()
+            (b_with_custom / "makara_ft.png").write_bytes(b"PNG")
+
+            b_empty = root / "feb_ui"
+            b_empty.mkdir()
+
+            found = find_building_icon("ft_ui", data_dir=root)
+            self.assertIsNotNone(found)
+            self.assertEqual(found.name, "makara_ft.png")
+            self.assertIsNone(find_building_icon("feb_ui", data_dir=root))
 
     def test_floors_api_returns_overlay_and_building_group(self):
         resp = self.client.get("/api/floors/")
