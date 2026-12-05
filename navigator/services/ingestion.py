@@ -111,7 +111,8 @@ def _resolve_floorplan_image(
         for fname in candidates:
             full = plans_root / sub / fname
             if full.is_file():
-                return f"floorplans/{sub}/{fname}", full, True
+                rel = full.resolve().relative_to(plans_root.resolve()).as_posix()
+                return f"floorplans/{rel}", full, True
 
     if plans_root.is_dir():
         rglob_candidates = [c for c in candidates if Path(c).suffix]

@@ -8,7 +8,6 @@
   <a class="sidebar__brand" href="{% url 'navigator:home' %}">{{ site_brand_main }} <span class="brand__accent">{{ site_brand_accent }}</span></a>
   <nav class="sidebar__subnav" aria-label="Halaman">
     <a href="{% url 'navigator:home' %}">Beranda</a>
-    <a href="{% url 'navigator:start' %}">Mulai</a>
     <a href="{% url 'navigator:campus' %}">Peta Kampus</a>
   </nav>
 
@@ -65,7 +64,7 @@
   <div>
     <p class="section-label section-label--dark">Ringkasan rute</p>
     <div class="summary">
-      <p id="summary-time" class="summary__time">– mnt</p>
+      <p id="summary-time" class="summary__time">- mnt</p>
       <p id="summary-meta" class="summary__meta">Pilih titik awal &amp; tujuan</p>
     </div>
   </div>

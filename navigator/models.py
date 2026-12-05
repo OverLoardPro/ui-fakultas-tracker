@@ -1,3 +1,6 @@
+from pathlib import Path
+
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.templatetags.static import static
@@ -58,7 +61,11 @@ class FloorOverlay(models.Model):
     def resolved_image_url(self) -> str:
         if self.image_url.startswith(("http://", "https://", "/")):
             return self.image_url
-        return static(self.image_url)
+        url = static(self.image_url)
+        disk_path = Path(settings.BASE_DIR) / "static" / self.image_url
+        if disk_path.is_file():
+            return f"{url}?v={int(disk_path.stat().st_mtime)}"
+        return url
 
     def __str__(self) -> str:
         return f"{self.building_id} {self.floor_label}"

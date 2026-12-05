@@ -9,7 +9,6 @@
   <nav class="sidebar__subnav" aria-label="Halaman">
     <a href="{% url 'navigator:home' %}">Beranda</a>
     <a href="{% url 'navigator:start' %}">Mulai</a>
-    <a href="{% url 'navigator:navigate' %}">Navigasi</a>
   </nav>
   <h1 class="sidebar__title">Universitas Indonesia</h1>
 
@@ -28,7 +27,7 @@
             <span class="building-list__name">{{ building.full_name }}</span>
             <span class="building-list__desc">{{ building.description }}</span>
           </span>
-          <span class="building-list__chev" aria-hidden="true">›</span>
+          <span class="building-list__chev" aria-hidden="true">></span>
         </a>
       </li>
     {% empty %}

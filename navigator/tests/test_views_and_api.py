@@ -100,7 +100,7 @@ class PopulatedApiAndViewTests(TestCase):
         floor = payload["floors"][0]
         self.assertEqual(len(floor["corners"]), 4)
         self.assertIn("/floorplans/", floor["image_url"])
-        self.assertTrue(floor["image_url"].endswith(".png"))
+        self.assertTrue(floor["image_url"].split("?")[0].endswith(".png"))
 
     def test_pois_search_excludes_hallways_and_validates_floor_param(self):
         resp = self.client.get("/api/pois/?q=toilet")
