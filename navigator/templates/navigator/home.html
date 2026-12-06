@@ -2,79 +2,251 @@
 {% block title %}{{ site_name }} — Cari ruangan di Fasilkom{% endblock %}
 
 {% block body %}
-<header class="topbar">
-  <div class="container topbar__inner">
-    {% include "navigator/partials/brand.html" %}
-    <nav class="topbar__nav" aria-label="Navigasi utama">
-      <a href="#fitur">Fitur</a>
-      <a href="{% url 'navigator:campus' %}">Peta</a>
-      <a href="{% url 'navigator:navigate' %}">Navigasi</a>
-      <a href="#tentang">Tentang</a>
+<div class="naviu-home">
+
+  <!-- SIDEBAR -->
+  <aside class="naviu-sidebar">
+    <div class="naviu-logo">
+      <span class="naviu-logo-mark">N</span>
+      <span>NAVIU</span>
+    </div>
+
+    <p class="naviu-menu-label">MENU UTAMA</p>
+
+    <nav class="naviu-menu" aria-label="Navigasi utama">
+      <a href="{% url 'navigator:home' %}" class="naviu-menu-link active">
+        <span class="naviu-menu-icon">⌂</span>
+        <span>Beranda</span>
+      </a>
+
+      <a href="{% url 'navigator:campus' %}" class="naviu-menu-link">
+        <span class="naviu-menu-icon">⌖</span>
+        <span>Peta Kampus</span>
+      </a>
+
+      <a href="{% url 'navigator:start' %}" class="naviu-menu-link">
+        <span class="naviu-menu-icon">⇢</span>
+        <span>Mulai Navigasi</span>
+      </a>
     </nav>
-  </div>
-</header>
 
-<main class="container home">
-  <section class="hero">
-    <div class="hero__text">
-      <p class="eyebrow">{{ site_tagline }}</p>
-      <h1 class="hero__title">Cari ruangan di gedung besar, tanpa nyasar.</h1>
-      <p class="lead">Petunjuk jalan dari ruang ke ruang, lengkap dengan lift dan tangga terdekat pada lantai.</p>
-
-      <form class="hero__form" action="{% url 'navigator:start' %}" method="get" role="search">
-        <label class="visually-hidden" for="hero-search">Cari ruangan</label>
-        <input id="hero-search" class="input input--pill" type="search" name="ke" placeholder="Cari ruangan, mis. Ruang 3.14" autocomplete="off">
-        <div class="btn-row">
-          <button class="btn btn--primary" type="submit">Mulai navigasi</button>
-          <a class="btn btn--outline" href="{% url 'navigator:campus' %}">Lihat map</a>
-        </div>
-      </form>
-    </div>
-
-    <div class="preview" aria-label="Pratinjau peta lantai">
-      <nav class="preview__floors" aria-label="Lantai">
-        {% for f in floors %}
-          <a class="preview__floor{% if forloop.first %} is-active{% endif %}" href="{% url 'navigator:navigate' %}?lantai={{ f.level }}">{{ f.label }}</a>
-        {% endfor %}
-      </nav>
-      <div class="preview__canvas">
-        <svg viewBox="0 0 400 230" role="img" aria-label="Contoh rute dari Ruang 3.01 ke Ruang 3.14">
-          <g class="plan-walls">
-            <rect x="6" y="6" width="388" height="218" rx="2"/>
-            <path d="M6 48 H150 M190 48 H394 M80 6 V48 M150 6 V48 M240 6 V48 M310 6 V48"/>
-            <path d="M6 150 H200 M240 150 H394 M60 150 V224 M120 150 V224 M200 150 V224 M290 150 V224 M340 150 V224"/>
-            <path d="M210 48 V110 M300 48 V90"/>
-            <rect x="130" y="160" width="40" height="50"/>
-            <path d="M134 168 H166 M134 176 H166 M134 184 H166 M134 192 H166 M134 200 H166"/>
-          </g>
-          <text class="plan-label plan-label--chip" x="20" y="26">Ruang 3.01</text>
-          <text class="plan-label" x="200" y="26">Tangga</text>
-          <text class="plan-label" x="176" y="190">Lift</text>
-          <text class="plan-label plan-label--chip-red" x="330" y="128">Ruang 3.14</text>
-          <path class="plan-route" d="M45 95 H215 V158 H350 V168"/>
-          <circle class="plan-start" cx="45" cy="95" r="8"/>
-          <circle class="plan-end" cx="350" cy="168" r="8"/>
-        </svg>
+    <div class="naviu-sidebar-bottom">
+      <div class="naviu-help-card">
+        <span class="naviu-help-icon">✦</span>
+        <h3>Butuh bantuan?</h3>
+        <p>Temukan jalan menuju ruangan tujuanmu dengan mudah.</p>
+        <a href="{% url 'navigator:start' %}">Mulai sekarang →</a>
       </div>
+
+      <p class="naviu-sidebar-footer">NAVIU · Universitas Indonesia</p>
     </div>
-  </section>
+  </aside>
 
-  <section id="fitur" class="card-grid" aria-label="Fitur">
-    {% for feature in features %}
-      <article class="card">
-        <h2 class="card__title">{{ feature.title }}</h2>
-        <p class="card__body">{{ feature.body }}</p>
-      </article>
-    {% endfor %}
-  </section>
+  <!-- MAIN CONTENT -->
+  <main class="naviu-main">
 
-  <section id="tentang" class="about">
-    <h2>Tentang</h2>
-    <p>{{ site_name }} adalah navigator kampus dan dalam gedung untuk Universitas Indonesia, terinspirasi oleh HKUST Path Advisor. Tahap pertama mencakup gedung Fasilkom; tahap berikutnya menghubungkan seluruh fakultas di kampus Depok.</p>
-  </section>
-</main>
+    <!-- HEADER -->
+    <header class="naviu-header">
+      <div>
+        <p class="naviu-breadcrumb">NAVIU / BERANDA</p>
+        <p class="naviu-header-subtitle">Your campus, easier to explore.</p>
+      </div>
 
-<footer class="footer">
-  <div class="container">© {% now "Y" %} {{ site_name }} · Universitas Indonesia, Depok</div>
-</footer>
+      <a href="{% url 'navigator:campus' %}" class="naviu-header-link">
+        Jelajahi Peta <span>↗</span>
+      </a>
+    </header>
+
+    <!-- HERO -->
+    <section class="naviu-hero">
+      <div class="naviu-hero-content">
+        <span class="naviu-eyebrow">✦ NAVIGASI FAKULTAS UI</span>
+
+        <h1>
+          Temukan ruanganmu,<br>
+          <span>tanpa tersesat.</span>
+        </h1>
+
+        <p class="naviu-hero-description">
+          Cari fakultas dan ruangan di Universitas Indonesia dengan lebih mudah.
+          Temukan petunjuk jalan dari satu ruangan ke ruangan lainnya.
+        </p>
+
+        <form
+          class="naviu-search-form"
+          action="{% url 'navigator:start' %}"
+          method="get"
+          role="search"
+        >
+          <label class="naviu-search-label" for="naviu-search">
+            Mau pergi ke mana?
+          </label>
+
+          <div class="naviu-search-box">
+            <span class="naviu-search-icon">⌕</span>
+            <input
+              id="naviu-search"
+              type="search"
+              name="ke"
+              placeholder="Cari ruangan, mis. Ruang 3.14"
+              autocomplete="off"
+            >
+            <button type="submit">Cari Rute <span>→</span></button>
+          </div>
+        </form>
+
+        <a href="{% url 'navigator:start' %}" class="naviu-secondary-link">
+          Atau tentukan rute secara manual →
+        </a>
+      </div>
+
+      <!-- MAP PREVIEW -->
+      <div class="naviu-map-card">
+        <div class="naviu-map-card-header">
+          <div>
+            <span class="naviu-status-dot"></span>
+            <span class="naviu-map-caption">MAP PREVIEW</span>
+          </div>
+          <span class="naviu-map-building">Fasilkom UI</span>
+        </div>
+
+        <div class="naviu-map-illustration">
+          <div class="naviu-map-grid"></div>
+
+          <div class="naviu-map-room room-one">Ruang 3.01</div>
+          <div class="naviu-map-room room-two">Ruang 3.14</div>
+          <div class="naviu-map-room room-three">Lift</div>
+          <div class="naviu-map-room room-four">Tangga</div>
+
+          <svg viewBox="0 0 360 240" preserveAspectRatio="none"
+               class="naviu-route-svg" aria-hidden="true">
+            <path d="M48 175 L48 95 L155 95 L155 145 L290 145"
+                  fill="none" stroke="#34496B" stroke-width="4"
+                  stroke-linecap="round" stroke-linejoin="round"
+                  stroke-dasharray="7 7"/>
+          </svg>
+
+          <span class="naviu-map-point start-point"></span>
+          <span class="naviu-map-point end-point"></span>
+
+          <div class="naviu-map-legend">
+            <span><i class="legend-start"></i> Lokasi awal</span>
+            <span><i class="legend-end"></i> Tujuan</span>
+          </div>
+        </div>
+
+        <div class="naviu-map-card-footer">
+          <div>
+            <span>Rute lebih mudah</span>
+            <strong>Room to room navigation</strong>
+          </div>
+          <span class="naviu-map-arrow">↗</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="naviu-features" id="fitur">
+      <div class="naviu-section-heading">
+        <div>
+          <p class="naviu-eyebrow">KENALI NAVIU</p>
+          <h2>Jelajahi kampus dengan mudah.</h2>
+          <p>Semua yang kamu butuhkan untuk menemukan jalan di lingkungan kampus.</p>
+        </div>
+      </div>
+
+      <div class="naviu-feature-grid">
+        {% for feature in features %}
+          <article class="naviu-feature-card">
+            <div class="naviu-feature-icon">
+              {% if forloop.counter == 1 %}
+                ⌖
+              {% elif forloop.counter == 2 %}
+                ⇢
+              {% elif forloop.counter == 3 %}
+                ◷
+              {% else %}
+                ✦
+              {% endif %}
+            </div>
+
+            <h3>{{ feature.title }}</h3>
+            <p>{{ feature.body }}</p>
+          </article>
+        {% empty %}
+          <article class="naviu-feature-card">
+            <div class="naviu-feature-icon">⌖</div>
+            <h3>Peta Interaktif</h3>
+            <p>Temukan lokasi gedung dan ruangan melalui peta kampus.</p>
+          </article>
+
+          <article class="naviu-feature-card">
+            <div class="naviu-feature-icon">⇢</div>
+            <h3>Petunjuk Rute</h3>
+            <p>Dapatkan petunjuk perjalanan dari satu ruangan ke ruangan lain.</p>
+          </article>
+
+          <article class="naviu-feature-card">
+            <div class="naviu-feature-icon">◷</div>
+            <h3>Estimasi Waktu</h3>
+            <p>Perkirakan waktu perjalanan menuju ruangan tujuanmu.</p>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- FLOOR INFORMATION -->
+    <section class="naviu-floor-section">
+      <div class="naviu-section-heading">
+        <div>
+          <p class="naviu-eyebrow">EXPLORE BUILDING</p>
+          <h2>Kenali setiap lantai.</h2>
+          <p>Mulai jelajahi area dan fasilitas yang tersedia di gedung kampus.</p>
+        </div>
+
+        <a href="{% url 'navigator:campus' %}" class="naviu-text-link">
+          Lihat semua peta →
+        </a>
+      </div>
+
+      <div class="naviu-floor-grid">
+        {% for f in floors %}
+          <a
+            href="{% url 'navigator:navigate' %}?lantai={{ f.level }}"
+            class="naviu-floor-card"
+          >
+            <span class="naviu-floor-number">{{ f.label }}</span>
+            <span class="naviu-floor-description">Jelajahi lantai</span>
+            <span class="naviu-floor-arrow">↗</span>
+          </a>
+        {% empty %}
+          <div class="naviu-floor-empty">
+            Informasi lantai akan ditampilkan di sini.
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="naviu-about" id="tentang">
+      <div>
+        <p class="naviu-eyebrow">ABOUT NAVIU</p>
+        <h2>Navigate smarter,<br>explore further.</h2>
+      </div>
+
+      <p>
+        {{ site_name }} adalah navigator kampus dan dalam gedung
+        untuk Universitas Indonesia. Tahap pertama mencakup gedung
+        Fasilkom, dengan tujuan menghubungkan seluruh fakultas
+        di kampus Depok.
+      </p>
+    </section>
+
+    <footer class="naviu-footer">
+      <span>© {% now "Y" %} {{ site_name }} · Universitas Indonesia</span>
+      <span>Made for easier campus navigation.</span>
+    </footer>
+
+  </main>
+</div>
 {% endblock %}
