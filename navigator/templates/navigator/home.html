@@ -20,9 +20,9 @@
       </a>
 
       <a href="{% url 'navigator:campus' %}" class="naviu-menu-link">
-        <span class="naviu-menu-icon">⌖</span>
-        <span>Peta Kampus</span>
-      </a>
+  <span class="naviu-menu-icon">⌖</span>
+  <span>Jelajahi Peta</span>
+</a>
 
       <a href="{% url 'navigator:start' %}" class="naviu-menu-link">
         <span class="naviu-menu-icon">⇢</span>
@@ -35,7 +35,7 @@
         <span class="naviu-help-icon">✦</span>
         <h3>Butuh bantuan?</h3>
         <p>Temukan jalan menuju ruangan tujuanmu dengan mudah.</p>
-        <a href="{% url 'navigator:start' %}">Mulai sekarang →</a>
+
       </div>
 
       <p class="naviu-sidebar-footer">NAVIU · Universitas Indonesia</p>
@@ -52,9 +52,7 @@
         <p class="naviu-header-subtitle">Your campus, easier to explore.</p>
       </div>
 
-      <a href="{% url 'navigator:campus' %}" class="naviu-header-link">
-        Jelajahi Peta <span>↗</span>
-      </a>
+     
     </header>
 
     <!-- HERO -->
@@ -68,8 +66,8 @@
         </h1>
 
         <p class="naviu-hero-description">
-          Cari fakultas dan ruangan di Universitas Indonesia dengan lebih mudah.
-          Temukan petunjuk jalan dari satu ruangan ke ruangan lainnya.
+          Jelajahi gedung dan fasilitas di Universitas Indonesia, atau temukan rute
+  dari titik awal menuju ruangan tujuanmu dengan lebih mudah.
         </p>
 
         <form
@@ -79,7 +77,7 @@
           role="search"
         >
           <label class="naviu-search-label" for="naviu-search">
-            Mau pergi ke mana?
+            Cari tujuan navigasimu
           </label>
 
           <div class="naviu-search-box">
@@ -88,16 +86,14 @@
               id="naviu-search"
               type="search"
               name="ke"
-              placeholder="Cari ruangan, mis. Ruang 3.14"
+              placeholder="Masukkan ruangan tujuan, mis. Ruang 3.14"
               autocomplete="off"
             >
-            <button type="submit">Cari Rute <span>→</span></button>
+            <button type="submit">Mulai Navigasi <span>→</span></button>
           </div>
         </form>
 
-        <a href="{% url 'navigator:start' %}" class="naviu-secondary-link">
-          Atau tentukan rute secara manual →
-        </a>
+        
       </div>
 
       <!-- MAP PREVIEW -->
@@ -105,7 +101,7 @@
         <div class="naviu-map-card-header">
           <div>
             <span class="naviu-status-dot"></span>
-            <span class="naviu-map-caption">MAP PREVIEW</span>
+            <span class="naviu-map-caption">ILUSTRASI RUTE</span>
           </div>
           <span class="naviu-map-building">Fasilkom UI</span>
         </div>
@@ -196,36 +192,7 @@
     </section>
 
     <!-- FLOOR INFORMATION -->
-    <section class="naviu-floor-section">
-      <div class="naviu-section-heading">
-        <div>
-          <p class="naviu-eyebrow">EXPLORE BUILDING</p>
-          <h2>Kenali setiap lantai.</h2>
-          <p>Mulai jelajahi area dan fasilitas yang tersedia di gedung kampus.</p>
-        </div>
-
-        <a href="{% url 'navigator:campus' %}" class="naviu-text-link">
-          Lihat semua peta →
-        </a>
-      </div>
-
-      <div class="naviu-floor-grid">
-        {% for f in floors %}
-          <a
-            href="{% url 'navigator:navigate' %}?lantai={{ f.level }}"
-            class="naviu-floor-card"
-          >
-            <span class="naviu-floor-number">{{ f.label }}</span>
-            <span class="naviu-floor-description">Jelajahi lantai</span>
-            <span class="naviu-floor-arrow">↗</span>
-          </a>
-        {% empty %}
-          <div class="naviu-floor-empty">
-            Informasi lantai akan ditampilkan di sini.
-          </div>
-        {% endfor %}
-      </div>
-    </section>
+    
 
     <!-- ABOUT -->
     <section class="naviu-about" id="tentang">

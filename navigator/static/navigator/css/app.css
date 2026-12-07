@@ -1141,3 +1141,492 @@ button.chip { border: 0; cursor: pointer; font: inherit; }
     flex-direction: column;
   }
 }
+
+/* =========================================
+   NAVIU — PAGE 2: START NAVIGATION
+   ========================================= */
+
+.wizard {
+  --navy: #34496B;
+  --navy-dark: #26364F;
+  --blue-light: #DCEAF6;
+  --periwinkle: #C7D5F2;
+
+  max-width: 1120px;
+  padding: 42px 0 70px;
+  color: var(--navy-dark);
+}
+
+/* Step indicator */
+.wizard .stepper {
+  margin-bottom: 48px;
+}
+
+.wizard .stepper__item {
+  color: #9AA7B8;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.wizard .stepper__item.is-active {
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.wizard .stepper__num {
+  width: 38px;
+  height: 38px;
+  border: 1.5px solid #D7E0EC;
+  color: #8492A6;
+  background: #fff;
+}
+
+.wizard .stepper__item.is-active .stepper__num,
+.wizard .stepper__item.is-done .stepper__num {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+
+.wizard .stepper__item.is-done {
+  color: var(--navy);
+}
+
+.wizard .stepper__item + .stepper__item::before {
+  background: #DCE4EF;
+  height: 2px;
+}
+
+/* Page heading */
+.wizard__form {
+  padding: 38px;
+  border: 1px solid #E3EAF2;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 12px 35px rgba(38, 54, 79, .06);
+}
+
+.wizard__title {
+  color: var(--navy-dark);
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 800;
+  letter-spacing: -1px;
+  margin-bottom: 12px;
+}
+
+.wizard__form > .lead {
+  color: #7B899D;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+/* Building selection */
+.wizard__buildings {
+  margin: 34px 0 38px;
+}
+
+.wizard__buildings .building-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.wizard__buildings .building-option {
+  min-height: 112px;
+  padding: 20px;
+  border: 1px solid #E1E8F1;
+  border-radius: 15px;
+  background: #F9FBFE;
+  transition: .2s ease;
+}
+
+.wizard__buildings .building-option:hover {
+  border-color: #AABBDD;
+  transform: translateY(-2px);
+}
+
+.wizard__buildings .building-option:has(input:checked) {
+  border: 1.5px solid var(--navy);
+  background: #EEF3FA;
+  box-shadow: 0 4px 14px rgba(52, 73, 107, .08);
+}
+
+.wizard__buildings .building-option__icon {
+  background: var(--blue-light);
+}
+
+.wizard__buildings .building-option__name {
+  color: var(--navy-dark);
+  font-size: 14px;
+}
+
+.wizard__buildings .building-option__desc {
+  color: #8492A6;
+  font-size: 12px;
+}
+
+/* Route selection */
+.wizard__route {
+  padding: 26px;
+  border: 1px solid #E3EAF2;
+  border-radius: 16px;
+  background: #F7F9FC;
+  margin-bottom: 26px;
+}
+
+.wizard__route .section-label {
+  color: var(--navy);
+  font-size: 13px;
+  letter-spacing: 1px;
+  margin-bottom: 20px;
+}
+
+.wizard__route .field-row {
+  gap: 18px;
+}
+
+.wizard__route .input {
+  height: 52px;
+  border: 1px solid #DCE4EF;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 13px;
+}
+
+.wizard__route .input:focus {
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(52, 73, 107, .10);
+}
+
+.wizard__route .check {
+  color: #586A83;
+  font-size: 13px;
+}
+
+.wizard__route .check input {
+  accent-color: var(--navy);
+  width: 17px;
+  height: 17px;
+}
+
+/* Buttons */
+.wizard .btn-row {
+  gap: 14px;
+}
+
+.wizard .btn {
+  min-width: 160px;
+  height: 49px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.wizard .btn--primary {
+  background: var(--navy);
+  box-shadow: 0 5px 13px rgba(52, 73, 107, .15);
+}
+
+.wizard .btn--primary:hover {
+  background: var(--navy-dark);
+}
+
+.wizard .btn--outline {
+  border-color: #D5DFEC;
+  color: var(--navy);
+}
+
+.wizard .btn--outline:hover {
+  background: var(--blue-light);
+}
+
+/* Responsive */
+@media (max-width: 760px) {
+  .wizard {
+    width: calc(100% - 32px);
+    padding-top: 28px;
+  }
+
+  .wizard__form {
+    padding: 24px 18px;
+  }
+
+  .wizard__buildings .building-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .wizard__route {
+    padding: 20px 16px;
+  }
+
+  .wizard .btn-row {
+    flex-direction: column;
+  }
+
+  .wizard .btn {
+    width: 100%;
+  }
+}
+
+/* =========================================
+   NAVIU — PAGE 3: ROUTE NAVIGATION REDESIGN
+   ========================================= */
+
+.app-layout {
+  --navy: #34496B;
+  --navy-dark: #26364F;
+  --blue-light: #DCEAF6;
+  --periwinkle: #C7D5F2;
+
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 14px;
+  padding: 12px;
+  background: #F4F7FB;
+  color: var(--navy-dark);
+}
+
+/* Sidebar */
+.app-layout .sidebar {
+  background: #fff;
+  color: var(--navy-dark);
+  padding: 26px 22px;
+  border: 1px solid #E4EAF2;
+  border-radius: 18px;
+  box-shadow: 0 8px 28px rgba(38, 54, 79, .06);
+  gap: 22px;
+}
+
+/* Brand */
+.app-layout .sidebar__brand {
+  color: var(--navy-dark);
+  font-size: 25px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.app-layout .sidebar__brand .brand__accent {
+  color: #829BC6;
+}
+
+/* Route form */
+.app-layout .route-form {
+  gap: 20px;
+}
+
+.app-layout .section-label--dark {
+  color: var(--navy);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.app-layout .route-form__points {
+  padding: 17px;
+  background: #F7F9FC;
+  border: 1px solid #E6ECF4;
+  border-radius: 14px;
+  gap: 9px;
+}
+
+.app-layout .point .input {
+  height: 46px;
+  padding-left: 40px;
+  background: #fff;
+  color: var(--navy-dark);
+  border: 1px solid #DCE4EF;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+.app-layout .point .input::placeholder {
+  color: #98A5B7;
+}
+
+.app-layout .point--start .input {
+  border-color: #829BC6;
+}
+
+.app-layout .point__dot {
+  border-color: #829BC6;
+  background: radial-gradient(circle, #829BC6 40%, transparent 45%);
+}
+
+.app-layout .point--end .point__dot {
+  border-color: #34496B;
+  background: radial-gradient(circle, #34496B 40%, transparent 45%);
+}
+
+.app-layout .point__connector {
+  background-image: radial-gradient(circle, #AAB8CB 1.2px, transparent 1.4px);
+}
+
+/* Route summary */
+.app-layout .summary {
+  padding: 17px;
+  background: #EEF3FA;
+  border: 1px solid #DFE8F4;
+  border-radius: 13px;
+}
+
+.app-layout .summary__time {
+  color: var(--navy-dark);
+  font-size: 30px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.app-layout .summary__meta {
+  color: #77879D;
+  font-size: 12px;
+}
+
+/* Options */
+.app-layout .route-form__options {
+  gap: 13px;
+}
+
+.app-layout .check--dark {
+  color: #52647D;
+  font-size: 12px;
+}
+
+.app-layout .check--dark input {
+  accent-color: var(--navy);
+}
+
+/* Main button */
+.app-layout .btn--primary {
+  min-height: 47px;
+  background: var(--navy);
+  border-radius: 10px;
+  box-shadow: 0 5px 14px rgba(52, 73, 107, .16);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.app-layout .btn--primary:hover {
+  background: var(--navy-dark);
+}
+
+/* Journey steps */
+.app-layout .steps {
+  border-top: 1px solid #E6ECF4;
+  padding-top: 20px;
+}
+
+.app-layout .steps__list {
+  gap: 0;
+}
+
+.app-layout .steps__item {
+  color: #52647D;
+  font-size: 12px;
+  line-height: 1.6;
+  padding: 12px 0;
+}
+
+.app-layout .steps__item + .steps__item {
+  border-top: 1px solid #EDF1F6;
+  margin-left: 0;
+  padding-left: 0;
+}
+
+.app-layout .steps__item + .steps__item .steps__num {
+  margin-left: 0;
+}
+
+.app-layout .steps__num {
+  width: 27px;
+  height: 27px;
+  background: var(--navy);
+  font-size: 11px;
+}
+
+.app-layout .steps__empty {
+  color: #8997A9;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* Map panel */
+.app-layout .map-panel {
+  margin: 0;
+  border: 1px solid #E3EAF2;
+  border-radius: 18px;
+  background: #E9EFF6;
+  box-shadow: 0 8px 28px rgba(38, 54, 79, .06);
+}
+
+/* Building chips */
+.app-layout .map-chips {
+  top: 16px;
+  left: 16px;
+}
+
+.app-layout .chip--light {
+  background: #fff;
+  color: var(--navy);
+  border: 1px solid #E0E7F0;
+  border-radius: 9px;
+  box-shadow: 0 3px 12px rgba(38, 54, 79, .08);
+  font-size: 12px;
+}
+
+.app-layout .chip--light.is-active {
+  background: var(--navy);
+  color: #fff;
+  border-color: var(--navy);
+}
+
+/* Floor selector */
+.app-layout .floor-switcher {
+  top: 16px;
+  right: 16px;
+  gap: 9px;
+}
+
+.app-layout .floor-switcher__btn {
+  width: 42px;
+  height: 42px;
+  background: #fff;
+  color: var(--navy);
+  border: 1px solid #E0E7F0;
+  border-radius: 10px;
+  box-shadow: 0 3px 12px rgba(38, 54, 79, .08);
+}
+
+.app-layout .floor-switcher__btn.is-active {
+  background: var(--navy);
+  color: #fff;
+  border-color: var(--navy);
+}
+
+/* Floor information */
+.app-layout .floor-badge {
+  background: #fff;
+  color: var(--navy);
+  border: 1px solid #E0E7F0;
+  border-radius: 9px;
+  box-shadow: 0 3px 12px rgba(38, 54, 79, .08);
+}
+
+/* Responsive */
+@media (max-width: 760px) {
+  .app-layout {
+    height: auto;
+    min-height: 100vh;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+  }
+
+  .app-layout .sidebar {
+    width: 100%;
+    border-radius: 16px;
+  }
+
+  .app-layout .map-panel {
+    min-height: 480px;
+  }
+}

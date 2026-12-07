@@ -7,6 +7,11 @@
 <aside class="sidebar">
   <a class="sidebar__brand" href="{% url 'navigator:home' %}">{{ site_brand_main }} <span class="brand__accent">{{ site_brand_accent }}</span></a>
 
+<nav class="sidebar__subnav" aria-label="Halaman">
+  <a href="{% url 'navigator:home' %}">Beranda</a>
+  <a href="{% url 'navigator:campus' %}">Jelajahi Peta</a>
+</nav>
+
   <form class="route-form" method="get" action="{% url 'navigator:navigate' %}">
     {{ form.building.as_hidden }}
     <input type="hidden" name="lantai" value="{{ floor.level }}">
