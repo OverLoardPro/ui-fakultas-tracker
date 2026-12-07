@@ -12,7 +12,7 @@
 
   function formatDisplay(props) { // display format
     var name = props.label || props.name || props.node_id;
-    return props.floor_label ? name + props.floor_label : name;
+    return props.floor_label ? name + " [" + props.floor_label + "]" : name;
   }
 
   function attachCombo(inputId, hiddenId, listId) {
@@ -85,7 +85,7 @@
     function fetchOptions() {
       var params = new URLSearchParams();
       var bldg = selectedBuilding();
-      var q = inputEl.value.replace(/\s*\[[^\]]+\]\s*$/, "").trim();
+      var q = hiddenEl.value ? "" : inputEl.value.replace(/\s*\[[^\]]+\]\s*$/, "").trim();
       if (bldg) params.set("building", bldg);
       if (q) params.set("q", q);
 

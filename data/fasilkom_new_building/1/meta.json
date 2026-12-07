@@ -1,0 +1,13 @@
+{
+  "building_id": "fasilkom_new_building",
+  "building_name": "FASILKOM New Building",
+  "floor_index": 1,
+  "floor_label": "1",
+  "image_filename": "floor_1",
+  "corners": [
+    [106.82700320496022, -6.370142169476683],
+    [106.82797058236284, -6.370142169476683],
+    [106.82797058236284, -6.370457839997538],
+    [106.82700320496022, -6.370457839997538]
+  ]
+}

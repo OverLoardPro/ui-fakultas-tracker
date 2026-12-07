@@ -266,6 +266,7 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
   font-weight: 600; font-size: .95rem; color: var(--ink);
 }
 .floor-switcher__btn:hover { color: var(--blue); }
+.floor-switcher__btn.has-route { box-shadow: inset 0 0 0 2px var(--blue), var(--shadow); }
 .floor-switcher__btn.is-active { background: var(--blue); color: #fff; }
 
 .floor-badge {
@@ -298,6 +299,24 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .summary { background: var(--dark-2); border-radius: var(--radius-sm); padding: 14px 16px; margin-top: -8px; }
 .summary__time { font-size: 1.9rem; font-weight: 800; color: #fff; }
 .summary__meta { margin-top: 4px; font-size: .88rem; color: var(--dark-text); }
+.alt-routes { display: grid; gap: 6px; margin-top: 8px; }
+.alt-routes__btn {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 11px; border: 1px solid var(--dark-3); border-radius: var(--radius-sm);
+  background: var(--dark-2); color: var(--dark-text); font: inherit; text-align: left; cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.alt-routes__btn:hover { background: var(--dark-3); border-color: #4b5563; }
+.alt-routes__btn.is-active {
+  border-color: var(--blue);
+  background: rgba(31, 111, 235, .18);
+}
+.alt-routes__main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.alt-routes__badge { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--dark-muted); }
+.alt-routes__btn.is-active .alt-routes__badge { color: #93c5fd; }
+.alt-routes__via { font-size: .84rem; font-weight: 600; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.alt-routes__stats { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; font-size: .78rem; font-weight: 600; color: var(--dark-text); }
+.alt-routes__delta { font-size: .72rem; font-weight: 500; color: var(--dark-muted); }
 .route-form__options { display: grid; gap: 12px; padding-bottom: 4px; }
 
 .steps { border-top: 1px solid var(--dark-3); padding-top: 18px; }
@@ -377,6 +396,12 @@ button.chip { border: 0; cursor: pointer; font: inherit; }
 
 .steps__item--clickable { cursor: pointer; border-radius: 6px; transition: background .15s; }
 .steps__item--clickable:hover { background: var(--dark-2); }
+.steps__text { flex: 1; }
+.steps__floor {
+  flex: none; padding: 2px 7px; border-radius: 5px;
+  background: var(--dark-2); border: 1px solid var(--dark-3);
+  color: var(--dark-text); font-size: .74rem; font-weight: 700;
+}
 
 .poi-popup { min-width: 170px; font-family: var(--font); }
 .poi-popup__title { font-weight: 700; font-size: .92rem; color: var(--ink); }

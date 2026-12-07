@@ -13,7 +13,7 @@ class RoutingServiceTests(TestCase):
         call_command("import_graph", stdout=StringIO())
 
     def test_shortest_path_on_imported_floor(self):
-        start = Node.objects.get(name="Right Stairwell")
+        start = Node.objects.get(name="Right Stairwell", floor_label="D")
         end = Node.objects.get(name="Canteen")
 
         result = routing.compute_route(start.node_id, end.node_id)
@@ -26,6 +26,66 @@ class RoutingServiceTests(TestCase):
         self.assertEqual(features[0]["properties"]["floor_index"], start.floor_index)
         self.assertEqual(features[0]["geometry"]["coordinates"][0], [start.longitude, start.latitude])
         self.assertEqual(result["steps"][-1]["kind"], "arrive")
+
+    def test_inter_floor_routing_normal_and_step_free(self):
+        canteen = Node.objects.get(name="Canteen", floor_label="D")
+        room_a101 = Node.objects.get(name="A1.01", floor_label="1")
+        stulo = Node.objects.get(name="Student Lounge", floor_label="1")
+
+        for dest in (room_a101, stulo):
+            normal = routing.compute_route(canteen.node_id, dest.node_id, step_free=False)
+            self.assertEqual(normal["floors"], [0, 1])
+            self.assertEqual(len(normal["transitions"]), 1)
+            self.assertEqual(len(normal["route"]["features"]), 2)
+            floor_steps = [s for s in normal["steps"] if s["kind"] == "floor_change"]
+            self.assertEqual(len(floor_steps), 1)
+            self.assertIn("Lantai 1", floor_steps[0]["text"])
+
+            accessible = routing.compute_route(canteen.node_id, dest.node_id, step_free=True)
+            self.assertEqual(accessible["floors"], [0, 1])
+            self.assertEqual(len(accessible["transitions"]), 1)
+            self.assertEqual(accessible["transitions"][0]["edge_type"], "lift")
+            sf_steps = [s for s in accessible["steps"] if s["kind"] == "floor_change"]
+            self.assertEqual(len(sf_steps), 1)
+            self.assertIn("Naik lift", sf_steps[0]["text"])
+            self.assertIn("Lantai 1", sf_steps[0]["text"])
+
+    def test_inter_floor_alternatives_use_distinct_lifts_or_stairs(self):
+        canteen = Node.objects.get(name="Canteen", floor_label="D")
+        room_a101 = Node.objects.get(name="A1.01", floor_label="1")
+
+        normal = routing.compute_route(canteen.node_id, room_a101.node_id, step_free=False)
+        self.assertGreaterEqual(len(normal["alternatives"]), 2)
+        self.assertTrue(normal["via_label"].startswith("via "))
+
+        all_normal = [normal] + normal["alternatives"]
+        times = [r["estimated_time_s"] for r in all_normal]
+        self.assertEqual(times, sorted(times))
+        normal_conns = [r["transitions"][0]["connector_id"] for r in all_normal]
+        self.assertEqual(len(normal_conns), len(set(normal_conns)))
+
+        step_free = routing.compute_route(canteen.node_id, room_a101.node_id, step_free=True)
+        self.assertGreaterEqual(len(step_free["alternatives"]), 2)
+        all_sf = [step_free] + step_free["alternatives"]
+        for opt in all_sf:
+            self.assertEqual(len(opt["transitions"]), 1)
+            self.assertEqual(opt["transitions"][0]["edge_type"], "lift")
+        sf_conns = [r["transitions"][0]["connector_id"] for r in all_sf]
+        self.assertEqual(len(sf_conns), len(set(sf_conns)))
+
+    def test_same_floor_alternatives_do_not_leave_floor(self):
+        canteen = Node.objects.get(name="Canteen", floor_label="D")
+        tomoro = Node.objects.get(name="Tomoro Coffee", floor_label="D")
+        loop_res = routing.compute_route(canteen.node_id, tomoro.node_id)
+        self.assertGreaterEqual(len(loop_res["alternatives"]), 1)
+        for alt in loop_res["alternatives"]:
+            self.assertEqual(alt["floors"], [0])
+            self.assertEqual(alt["transitions"], [])
+
+        a101 = Node.objects.get(name="A1.01", floor_label="1")
+        a104 = Node.objects.get(name="A1.04", floor_label="1")
+        corridor_res = routing.compute_route(a101.node_id, a104.node_id)
+        self.assertEqual(corridor_res["alternatives"], [])
 
     def test_same_origin_and_destination_returns_zero_route(self):
         canteen = Node.objects.get(name="Canteen")

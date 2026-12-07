@@ -7,6 +7,7 @@ import networkx as nx
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.db import IntegrityError, transaction
 from django.test import TestCase
 
@@ -49,13 +50,25 @@ class WorkspaceIngestionTests(TestCase):
         self.assertEqual(canteen.node_type, "poi")
         self.assertEqual(canteen.connector_id, "")
 
-        # Lifts & stairs retain their connector_id
-        plaza_lift = Node.objects.get(name="Plaza Lift")
-        self.assertEqual(plaza_lift.node_type, "lift")
-        self.assertEqual(plaza_lift.connector_id, "right_lift")
+        # Lifts & stairs retain their connector_id across every imported floor
+        plaza_lifts = list(Node.objects.filter(name="Plaza Lift").order_by("floor_index"))
+        expected_floors = FloorOverlay.objects.filter(building_id="fasilkom_new_building").count()
+        self.assertEqual(len(plaza_lifts), expected_floors)
+        for lift in plaza_lifts:
+            self.assertEqual(lift.node_type, "lift")
+            self.assertEqual(lift.connector_id, "right_lift")
 
-        undirected = routing.build_graph().to_undirected()
-        self.assertEqual(nx.number_connected_components(undirected), 1)
+        # Inter-floor connector edges exist and graph is 1 connected component both normally and step-free
+        directed = routing.build_graph()
+        self.assertEqual(nx.number_connected_components(directed.to_undirected()), 1)
+        step_free_undirected = nx.subgraph_view(
+            directed,
+            filter_edge=lambda u, v: directed[u][v]["edge_type"] != "stairs",
+        ).to_undirected()
+        self.assertEqual(nx.number_connected_components(step_free_undirected), 1)
+        if expected_floors >= 2:
+            vertical_edges = Edge.objects.filter(edge_type__in=["lift", "stairs"])
+            self.assertGreaterEqual(vertical_edges.count(), 2)
 
     def test_reimport_is_idempotent_and_preserves_admin_display_setting(self):
         node_count = Node.objects.count()
@@ -313,3 +326,180 @@ class DynamicAddAndSyncTests(TestCase):
             campus_route = self.client.get("/api/route/?start=A-2F-R201&end=B-GF-LAB&step_free=true").json()
             self.assertIn("OUT-PATH-1", campus_route["node_ids"])
             self.assertEqual(campus_route["steps"][-1]["kind"], "arrive")
+
+
+class InterFloorValidationChecksTests(TestCase):
+    def test_rejects_geotiff_renamed_as_png(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data_dir = root / "data"
+            plans_dir = root / "floorplans"
+            (plans_dir / "BLDG-T").mkdir(parents=True)
+            (plans_dir / "BLDG-T" / "f1.png").write_bytes(b"II*\x00" + b"\x00" * 16)
+
+            _write_json(
+                data_dir / "BLDG-T" / "1" / "meta.json",
+                {
+                    "building_id": "BLDG-T",
+                    "floor_index": 1,
+                    "floor_label": "1",
+                    "image_filename": "f1.png",
+                    "corners": SAMPLE_CORNERS,
+                },
+            )
+            _write_json(
+                data_dir / "BLDG-T" / "1" / "nodes.json",
+                [{"node_id": "T-1", "name": "Room 1", "lng": 106.8272, "lat": -6.3702, "type": "room"}],
+            )
+            _write_json(data_dir / "BLDG-T" / "1" / "edges.json", [])
+
+            with self.assertRaises(CommandError) as ctx:
+                call_command("import_graph", data_dir=str(data_dir), floorplans_dir=str(plans_dir), stdout=StringIO())
+            self.assertIn("TIFF", str(ctx.exception))
+
+    def test_rejects_duplicate_floor_label_within_building(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data_dir = root / "data"
+            plans_dir = root / "floorplans"
+            (plans_dir / "BLDG-D").mkdir(parents=True)
+            (plans_dir / "BLDG-D" / "f0.png").write_bytes(b"PNG")
+            (plans_dir / "BLDG-D" / "f1.png").write_bytes(b"PNG")
+
+            for idx, fname in ((0, "f0.png"), (1, "f1.png")):
+                _write_json(
+                    data_dir / "BLDG-D" / str(idx) / "meta.json",
+                    {
+                        "building_id": "BLDG-D",
+                        "floor_index": idx,
+                        "floor_label": "D",
+                        "image_filename": fname,
+                        "corners": SAMPLE_CORNERS,
+                    },
+                )
+                _write_json(
+                    data_dir / "BLDG-D" / str(idx) / "nodes.json",
+                    [{"node_id": f"D-{idx}", "name": "Room", "lng": 106.8272, "lat": -6.3702, "type": "room"}],
+                )
+                _write_json(data_dir / "BLDG-D" / str(idx) / "edges.json", [])
+
+            with self.assertRaises(CommandError) as ctx:
+                call_command("import_graph", data_dir=str(data_dir), floorplans_dir=str(plans_dir), stdout=StringIO())
+            self.assertIn("Duplikat floor_label", str(ctx.exception))
+
+    def test_mixed_fid_and_missing_fid_do_not_collide(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data_dir = root / "data"
+            plans_dir = root / "floorplans"
+            (plans_dir / "BLDG-M").mkdir(parents=True)
+            (plans_dir / "BLDG-M" / "f1.png").write_bytes(b"PNG")
+
+            _write_json(
+                data_dir / "BLDG-M" / "1" / "meta.json",
+                {
+                    "building_id": "BLDG-M",
+                    "floor_index": 1,
+                    "floor_label": "1",
+                    "image_filename": "f1.png",
+                    "corners": SAMPLE_CORNERS,
+                },
+            )
+            _write_json(
+                data_dir / "BLDG-M" / "1" / "nodes.geojson",
+                {
+                    "type": "FeatureCollection",
+                    "features": [
+                        {
+                            "type": "Feature",
+                            "properties": {"name": "Room No Fid", "type": "room"},
+                            "geometry": {"type": "Point", "coordinates": [106.8271, -6.3702]},
+                        },
+                        {
+                            "type": "Feature",
+                            "properties": {"fid": 1, "name": "Room Fid One", "type": "room"},
+                            "geometry": {"type": "Point", "coordinates": [106.8272, -6.3702]},
+                        },
+                    ],
+                },
+            )
+            _write_json(
+                data_dir / "BLDG-M" / "1" / "edges.geojson",
+                {
+                    "type": "FeatureCollection",
+                    "features": [
+                        {
+                            "type": "Feature",
+                            "properties": {},
+                            "geometry": {
+                                "type": "LineString",
+                                "coordinates": [[106.8271, -6.3702], [106.8272, -6.3702]],
+                            },
+                        }
+                    ],
+                },
+            )
+
+            out = StringIO()
+            call_command("import_graph", data_dir=str(data_dir), floorplans_dir=str(plans_dir), stdout=out)
+            self.assertNotIn("WARNING", out.getvalue())
+            self.assertEqual(Node.objects.filter(building_id="BLDG-M").count(), 2)
+            self.assertEqual(Node.objects.get(name="Room Fid One").node_id, "BLDG-M-F1-P001")
+            self.assertEqual(Node.objects.get(name="Room No Fid").node_id, "BLDG-M-F1-P002")
+
+    def test_warns_on_orphan_shaft_horizontal_drift_and_missing_step_free_link(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data_dir = root / "data"
+            plans_dir = root / "floorplans"
+            (plans_dir / "BLDG-W").mkdir(parents=True)
+            (plans_dir / "BLDG-W" / "f0.png").write_bytes(b"PNG")
+            (plans_dir / "BLDG-W" / "f1.png").write_bytes(b"PNG")
+
+            _write_json(
+                data_dir / "BLDG-W" / "0" / "meta.json",
+                {
+                    "building_id": "BLDG-W",
+                    "floor_index": 0,
+                    "floor_label": "D",
+                    "image_filename": "f0.png",
+                    "corners": SAMPLE_CORNERS,
+                },
+            )
+            _write_json(
+                data_dir / "BLDG-W" / "0" / "nodes.json",
+                [
+                    {"node_id": "W-0-STAIR", "name": "Stair", "lng": 106.8271, "lat": -6.3702, "type": "stairs", "connector_id": "main_stair"},
+                    {"node_id": "W-0-LIFT", "name": "Lift", "lng": 106.8272, "lat": -6.3702, "type": "lift", "connector_id": "orphan_lift"},
+                ],
+            )
+            _write_json(
+                data_dir / "BLDG-W" / "0" / "edges.json",
+                [{"source": "W-0-STAIR", "target": "W-0-LIFT", "distance_m": 10.0}],
+            )
+
+            _write_json(
+                data_dir / "BLDG-W" / "1" / "meta.json",
+                {
+                    "building_id": "BLDG-W",
+                    "floor_index": 1,
+                    "floor_label": "1",
+                    "image_filename": "f1.png",
+                    "corners": SAMPLE_CORNERS,
+                },
+            )
+            _write_json(
+                data_dir / "BLDG-W" / "1" / "nodes.json",
+                [
+                    # 50+ m horizontal drift from W-0-STAIR and no matching lift on floor 1
+                    {"node_id": "W-1-STAIR", "name": "Stair", "lng": 106.8278, "lat": -6.3702, "type": "stairs", "connector_id": "main_stair"},
+                ],
+            )
+            _write_json(data_dir / "BLDG-W" / "1" / "edges.json", [])
+
+            out = StringIO()
+            call_command("import_graph", data_dir=str(data_dir), floorplans_dir=str(plans_dir), stdout=out)
+            output = out.getvalue()
+            self.assertIn("orphan_lift", output)
+            self.assertIn("bergeser", output)
+            self.assertIn("bebas tangga", output)

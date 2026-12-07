@@ -36,6 +36,8 @@ from .geo import VERTICAL_FLOOR_HEIGHT_M, estimate_cost_seconds, haversine_m, lo
 
 VALID_NODE_TYPES = {choice[0] for choice in Node.NODE_TYPE_CHOICES}
 VALID_EDGE_TYPES = {choice[0] for choice in Edge.EDGE_TYPE_CHOICES}
+MAX_SHAFT_HORIZ_DRIFT_M = 15.0
+TIFF_MAGIC_HEADERS = (b"II*\x00", b"MM\x00*")
 
 
 class IngestionError(Exception):
@@ -127,6 +129,22 @@ def _resolve_floorplan_image(
     return f"floorplans/{building_id}/{default_fname}", fallback, False
 
 
+def _validate_floorplan_file(img_path: Path, meta_path: Path) -> None:
+    """Reject non-web raster formats (e.g. GeoTIFF renamed to .png) that browsers cannot render."""
+    if not img_path.is_file():
+        return
+    try:
+        with img_path.open("rb") as fh:
+            header = fh.read(4)
+    except OSError:
+        return
+    if header in TIFF_MAGIC_HEADERS:
+        raise IngestionError(
+            f"Gambar denah {img_path} berformat TIFF/GeoTIFF (direferensikan oleh {meta_path}); "
+            f"ekspor sebagai PNG/WebP/JPEG agar dapat dirender browser."
+        )
+
+
 def _extract_node_records(payload: object, source_path: Path) -> list[dict]:
     """Normalize GeoJSON FeatureCollection or plain JSON node list into uniform dicts."""
     if isinstance(payload, dict) and payload.get("type") == "FeatureCollection":
@@ -215,6 +233,14 @@ def _parse_scope_nodes_and_edges(
                 best_idx = c_idx
         return best_idx if best_idx is not None else add_cluster(lng, lat)
 
+    reserved_fids = {
+        int(r["fid"])
+        for r in raw_nodes
+        if not (r.get("node_id") or r.get("id")) and r.get("fid") is not None
+    }
+    used_auto_nums: set[int] = set()
+    next_auto_num = 1
+
     for idx, rec in enumerate(raw_nodes, start=1):
         lng, lat = rec["longitude"], rec["latitude"]
         raw_id = rec.get("node_id") or rec.get("id")
@@ -222,7 +248,14 @@ def _parse_scope_nodes_and_edges(
             node_id = str(raw_id).strip()
         else:
             fid = rec.get("fid")
-            fid_num = int(fid) if fid is not None else idx
+            if fid is not None:
+                fid_num = int(fid)
+            else:
+                while next_auto_num in reserved_fids or next_auto_num in used_auto_nums:
+                    next_auto_num += 1
+                fid_num = next_auto_num
+                next_auto_num += 1
+            used_auto_nums.add(fid_num)
             node_id = f"{scope_prefix}-{ftok}-P{fid_num:03d}"
 
         if node_id in local_ids:
@@ -390,6 +423,7 @@ def _parse_scope_nodes_and_edges(
 def _build_shaft_connector_edges(
     nodes_by_id: dict[str, Node],
     warnings: list[str],
+    floors_per_building: dict[str, int] | None = None,
 ) -> list[dict]:
     """
     Automatically connect stairs/lift nodes sharing the same (building_id, connector_id)
@@ -413,6 +447,12 @@ def _build_shaft_connector_edges(
     resolved: list[dict] = []
     for (building_id, shaft_id), floor_map in sorted(by_shaft.items()):
         if len(floor_map) < 2:
+            if floors_per_building and floors_per_building.get(building_id, 0) >= 2:
+                only_floor = next(iter(floor_map))
+                warnings.append(
+                    f"connector_id '{shaft_id}' di gedung {building_id} hanya ditemukan pada 1 lantai "
+                    f"(lantai {only_floor}); tidak terhubung ke lantai lain."
+                )
             continue
 
         distinct_types = {n.node_type for n in floor_map.values()}
@@ -426,6 +466,13 @@ def _build_shaft_connector_edges(
         for f_low, f_high in zip(ordered_floors, ordered_floors[1:]):
             n_low = floor_map[f_low]
             n_high = floor_map[f_high]
+            horiz = haversine_m(n_low.longitude, n_low.latitude, n_high.longitude, n_high.latitude)
+            if horiz > MAX_SHAFT_HORIZ_DRIFT_M:
+                warnings.append(
+                    f"connector_id '{shaft_id}' di gedung {building_id} bergeser {horiz:.1f} m "
+                    f"secara horizontal antara {n_low.node_id} (lantai {f_low}) dan "
+                    f"{n_high.node_id} (lantai {f_high})."
+                )
             etype = "lift" if (n_low.node_type == "lift" and n_high.node_type == "lift") else "stairs"
             resolved.append(
                 {
@@ -557,6 +604,8 @@ def import_all(
     all_node_specs: list[dict] = []
     floor_edge_specs: list[dict] = []
     seen_overlays: set[tuple[str, int]] = set()
+    seen_labels: dict[tuple[str, str], Path] = {}
+    seen_images: dict[tuple[str, str], Path] = {}
     seen_node_ids: dict[str, Path] = {}
 
     for meta_path in meta_paths:
@@ -588,9 +637,27 @@ def import_all(
             )
         seen_overlays.add(floor_key)
 
-        image_rel_url, _, img_found = _resolve_floorplan_image(
+        label_key = (building_id, floor_label.lower())
+        if label_key in seen_labels:
+            raise IngestionError(
+                f"Duplikat floor_label '{floor_label}' pada gedung {building_id} "
+                f"antara {seen_labels[label_key]} dan {meta_path}"
+            )
+        seen_labels[label_key] = meta_path
+
+        image_rel_url, img_path, img_found = _resolve_floorplan_image(
             plans_root, building_id, folder, image_filename
         )
+        if img_found:
+            _validate_floorplan_file(img_path, meta_path)
+
+        img_key = (building_id, image_rel_url)
+        if img_key in seen_images:
+            report.warnings.append(
+                f"Gambar denah sama '{image_rel_url}' digunakan oleh {seen_images[img_key]} dan {meta_path}."
+            )
+        else:
+            seen_images[img_key] = meta_path
         probe = FloorOverlay(
             building_id=building_id,
             building_name=building_name,
@@ -751,7 +818,14 @@ def import_all(
                 nodes_by_id[extra.node_id] = extra
 
         # PASS 2: Upsert intra-floor edges, automatic connector_id shaft edges, and explicit connectors.json
-        shaft_edges = _build_shaft_connector_edges(nodes_by_id, report.warnings)
+        floors_per_building: dict[str, int] = defaultdict(int)
+        for b_id, _ in seen_overlays:
+            floors_per_building[b_id] += 1
+        shaft_edges = _build_shaft_connector_edges(
+            nodes_by_id,
+            report.warnings,
+            floors_per_building=floors_per_building,
+        )
         explicit_connector_edges: list[dict] = []
         for conn_path in connector_paths:
             explicit_connector_edges.extend(
@@ -868,10 +942,26 @@ def _validate_imported_graph(report: IngestionReport, floor_scopes: set[tuple[st
     for b_id, f_list in sorted(floors_by_building.items()):
         if len(f_list) < 2:
             continue
-        b_graph = routing.build_graph(building_id=b_id).to_undirected()
+        b_directed = routing.build_graph(building_id=b_id)
+        b_graph = b_directed.to_undirected()
         b_comps = sorted(nx.connected_components(b_graph), key=len, reverse=True)
         if len(b_comps) > 1:
             report.warnings.append(
                 f"Gedung {b_id} memiliki {len(f_list)} lantai tetapi terbagi menjadi "
                 f"{len(b_comps)} komponen terpisah (periksa connector_id pada stairs/lift)."
             )
+        else:
+            step_free_graph = nx.subgraph_view(
+                b_directed,
+                filter_edge=lambda u, v: b_directed[u][v]["edge_type"] != "stairs",
+            ).to_undirected()
+            expected_floors = set(f_list)
+            sf_spans_all = any(
+                expected_floors.issubset({b_directed.nodes[nid]["floor_index"] for nid in comp})
+                for comp in nx.connected_components(step_free_graph)
+            )
+            if not sf_spans_all:
+                report.warnings.append(
+                    f"Gedung {b_id} tidak memiliki rute bebas tangga (lift) yang menghubungkan "
+                    f"seluruh {len(f_list)} lantai."
+                )

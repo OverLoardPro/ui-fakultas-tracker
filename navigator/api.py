@@ -133,8 +133,25 @@ def route(request):
 
     step_free = (request.GET.get("step_free") or "").strip().lower() in TRUTHY
 
+    alt_raw = (request.GET.get("alternatives") or "").strip()
+    if alt_raw == "":
+        max_alternatives = 2
+    else:
+        try:
+            max_alternatives = max(0, min(int(alt_raw), 4))
+        except ValueError:
+            return JsonResponse(
+                {"error": "Parameter 'alternatives' harus berupa angka bulat."},
+                status=400,
+            )
+
     try:
-        result = routing.compute_route(start_id, end_id, step_free=step_free)
+        result = routing.compute_route(
+            start_id,
+            end_id,
+            step_free=step_free,
+            max_alternatives=max_alternatives,
+        )
     except routing.RouteError as exc:
         return JsonResponse({"error": str(exc)}, status=exc.status)
 

@@ -27,7 +27,7 @@ class RouteForm(forms.Form):
             attrs={"class": "input", "placeholder": "Ke: ruangan tujuan, mis. Canteen", "autocomplete": "off"}
         ),
     )
-    tanpa_tangga = forms.BooleanField(label="Akses tanpa tangga", required=False)
+    tanpa_tangga = forms.BooleanField(label="Use lift only", required=False)
     hindari_eskalator = forms.BooleanField(label="Hindari eskalator", required=False)
 
     def __init__(self, *args, buildings=None, **kwargs):

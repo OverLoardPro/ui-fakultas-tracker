@@ -50,17 +50,21 @@ class PopulatedApiAndViewTests(TestCase):
 
         nav_resp = self.client.get("/navigasi/")
         self.assertIn(b"map-config", nav_resp.content)
+        self.assertIn(b'id="route-alternatives"', nav_resp.content)
 
     def test_campus_and_wizard_are_strictly_database_driven(self):
+        floor_count = FloorOverlay.objects.filter(building_id="fasilkom_new_building").count()
+        expected_desc = f"{floor_count} floors" if floor_count > 1 else "1 floor"
+
         peta_html = self.client.get("/peta/").content.decode()
         self.assertIn("fasilkom new building", peta_html.lower())
-        self.assertIn("1 floor", peta_html)
+        self.assertIn(expected_desc, peta_html)
         self.assertNotIn("Fasilkom Gedung Lama", peta_html)
         self.assertNotIn("Fasilkom (denah penuh)", peta_html)
 
         mulai_html = self.client.get("/mulai/").content.decode()
         self.assertIn("fasilkom new building", mulai_html.lower())
-        self.assertIn("1 floor", mulai_html)
+        self.assertIn(expected_desc, mulai_html)
         self.assertNotIn("Fasilkom Gedung Lama", mulai_html)
 
     def test_wizard_renders_building_icon_and_endpoint_serves_image(self):
@@ -95,12 +99,12 @@ class PopulatedApiAndViewTests(TestCase):
         resp = self.client.get("/api/floors/")
         self.assertEqual(resp.status_code, 200)
         payload = resp.json()
-        self.assertEqual(len(payload["floors"]), 1)
+        self.assertEqual(len(payload["floors"]), FloorOverlay.objects.count())
         self.assertEqual(len(payload["buildings"]), 1)
-        floor = payload["floors"][0]
-        self.assertEqual(len(floor["corners"]), 4)
-        self.assertIn("/floorplans/", floor["image_url"])
-        self.assertTrue(floor["image_url"].split("?")[0].endswith(".png"))
+        for floor in payload["floors"]:
+            self.assertEqual(len(floor["corners"]), 4)
+            self.assertIn("/floorplans/", floor["image_url"])
+            self.assertTrue(floor["image_url"].split("?")[0].endswith(".png"))
 
     def test_pois_search_excludes_hallways_and_validates_floor_param(self):
         resp = self.client.get("/api/pois/?q=toilet")
@@ -122,10 +126,34 @@ class PopulatedApiAndViewTests(TestCase):
         self.assertEqual(self.client.get("/api/route/").status_code, 400)
         self.assertEqual(self.client.get("/api/route/?start=NOPE&end=NOPE2").status_code, 404)
 
-        start = Node.objects.get(name="Plaza Lift")
-        end = Node.objects.get(name="Canteen")
+        start = Node.objects.get(name="Plaza Lift", floor_label="D")
+        end = Node.objects.get(name="Canteen", floor_label="D")
         resp = self.client.get(f"/api/route/?start={start.node_id}&end={end.node_id}")
         self.assertEqual(resp.status_code, 200)
         body = resp.json()
         for key in ("distance_m", "estimated_time_s", "steps", "transitions", "route"):
             self.assertIn(key, body)
+
+        dest_f1 = Node.objects.get(name="A1.01", floor_label="1")
+        cross_resp = self.client.get(
+            f"/api/route/?start={end.node_id}&end={dest_f1.node_id}&step_free=true"
+        )
+        self.assertEqual(cross_resp.status_code, 200)
+        cross_body = cross_resp.json()
+        self.assertEqual(cross_body["floors"], [0, 1])
+        self.assertEqual(len(cross_body["transitions"]), 1)
+        self.assertEqual(cross_body["transitions"][0]["edge_type"], "lift")
+        self.assertIn("via_label", cross_body)
+        self.assertIn("alternatives", cross_body)
+        self.assertGreaterEqual(len(cross_body["alternatives"]), 2)
+
+        no_alt = self.client.get(
+            f"/api/route/?start={end.node_id}&end={dest_f1.node_id}&step_free=true&alternatives=0"
+        )
+        self.assertEqual(no_alt.status_code, 200)
+        self.assertEqual(no_alt.json()["alternatives"], [])
+
+        bad_alt = self.client.get(
+            f"/api/route/?start={end.node_id}&end={dest_f1.node_id}&alternatives=invalid"
+        )
+        self.assertEqual(bad_alt.status_code, 400)

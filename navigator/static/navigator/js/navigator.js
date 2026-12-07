@@ -19,6 +19,7 @@
   var stepFreeEl = document.getElementById("step-free");
   var summaryTimeEl = document.getElementById("summary-time");
   var summaryMetaEl = document.getElementById("summary-meta");
+  var altListEl = document.getElementById("route-alternatives");
   var errorEl = document.getElementById("route-error");
   var stepsListEl = document.getElementById("route-steps");
   var stepsEmptyEl = document.getElementById("steps-empty");
@@ -35,6 +36,8 @@
     start: null,
     end: null,
     lastRoute: null,
+    routeOptions: [],
+    activeRouteIdx: 0,
     popup: null,
   };
 
@@ -72,14 +75,28 @@
     });
   }
 
+  function formatFloorDisplay(floorLabel, floorIndex) {
+    var raw = (floorLabel || "").trim();
+    if (!raw) return "Lantai " + floorIndex;
+    var low = raw.toLowerCase();
+    if (low.indexOf("lantai") === 0 || low === "outdoor") return raw;
+    if (/^(-?\d+|g)f$/i.test(raw)) return raw;
+    return "Lantai " + raw;
+  }
+
+  function formatPointInput(props) {
+    var name = props.label || props.name || props.node_id;
+    return props.floor_label ? name + " [" + props.floor_label + "]" : name;
+  }
+
   function formatPoiMeta(props) {
     var parts = [];
     if (state.buildings.length > 1 && props.building_id) {
       var b = state.buildingMap[props.building_id];
       parts.push(b ? b.building_name : props.building_id);
     }
-    if (props.floor_label) {
-      parts.push(props.floor_label);
+    if (props.floor_label || props.floor_index !== undefined) {
+      parts.push(formatFloorDisplay(props.floor_label, props.floor_index));
     }
     if (props.type_label || props.node_type) {
       parts.push(props.type_label || props.node_type);
@@ -87,16 +104,51 @@
     return parts.join(" · ");
   }
 
+  function updateRouteFloorIndicators(routeData) {
+    var activeKeys = {};
+    if (routeData) {
+      if (routeData.start) {
+        activeKeys[(routeData.start.building_id || "") + "::" + routeData.start.floor_index] = true;
+      }
+      if (routeData.end) {
+        activeKeys[(routeData.end.building_id || "") + "::" + routeData.end.floor_index] = true;
+      }
+      (routeData.transitions || []).forEach(function (tr) {
+        activeKeys[(tr.from_building_id || "") + "::" + tr.from_floor_index] = true;
+        activeKeys[(tr.building_id || "") + "::" + tr.floor_index] = true;
+      });
+      ((routeData.route && routeData.route.features) || []).forEach(function (feat) {
+        var p = feat.properties || {};
+        activeKeys[(p.building_id || "") + "::" + p.floor_index] = true;
+      });
+    }
+    state.floors.forEach(function (f) {
+      if (f._button) {
+        f._button.classList.toggle("has-route", Boolean(activeKeys[floorKey(f)]));
+      }
+    });
+  }
+
   function resetRouteDisplay() {
     state.lastRoute = null;
+    state.routeOptions = [];
+    state.activeRouteIdx = 0;
+    updateRouteFloorIndicators(null);
     if (map.getSource("route")) {
       map.getSource("route").setData(EMPTY_FC);
+    }
+    if (map.getSource("alt-routes")) {
+      map.getSource("alt-routes").setData(EMPTY_FC);
     }
     if (map.getSource("route-ends")) {
       map.getSource("route-ends").setData(EMPTY_FC);
     }
     summaryTimeEl.textContent = "– mnt";
     summaryMetaEl.textContent = "Pilih titik awal & tujuan";
+    if (altListEl) {
+      clearChildren(altListEl);
+      altListEl.hidden = true;
+    }
     clearChildren(stepsListEl);
     stepsEmptyEl.hidden = false;
   }
@@ -109,11 +161,13 @@
     ];
     // Show active floor's indoor leg plus any outdoor (building_id == "") leg
     var filter = ["any", indoorMatch, ["==", ["get", "building_id"], ""]];
-    ["route-casing", "route-line", "route-ends"].forEach(function (layerId) {
-      if (map.getLayer(layerId)) {
-        map.setFilter(layerId, filter);
+    ["alt-routes-casing", "alt-routes-line", "route-casing", "route-line", "route-ends"].forEach(
+      function (layerId) {
+        if (map.getLayer(layerId)) {
+          map.setFilter(layerId, filter);
+        }
       }
-    });
+    );
   }
 
   function renderBuildingSwitcher() {
@@ -210,7 +264,10 @@
       }
     });
 
-    badgeEl.textContent = floor.floor_label + " · " + (floor.building_name || floor.building_id);
+    badgeEl.textContent =
+      formatFloorDisplay(floor.floor_label, floor.floor_index) +
+      " · " +
+      (floor.building_name || floor.building_id);
     applyRouteFilter(floor);
 
     var params = new URLSearchParams({
@@ -240,10 +297,11 @@
       node_id: props.node_id,
       label: props.label || props.name || props.node_id,
       floor_index: Number(props.floor_index),
+      floor_label: props.floor_label || "",
       building_id: props.building_id || "",
       coords: coords,
     };
-    inputEl.value = state[role].label;
+    inputEl.value = formatPointInput(props);
     hideResults(inputEl, listEl);
     clearError();
 
@@ -254,7 +312,7 @@
 
   function renderResults(role, inputEl, listEl, features) {
     clearChildren(listEl);
-    var slice = (features || []).slice(0, 8);
+    var slice = features || [];
     if (!slice.length) {
       hideResults(inputEl, listEl);
       return;
@@ -296,8 +354,11 @@
     var timer = null;
     var latestFeatures = [];
 
-    function runQuery() {
-      var q = inputEl.value.trim();
+    function runQuery(showAllIfSelected) {
+      var q =
+        showAllIfSelected && state[role]
+          ? ""
+          : inputEl.value.replace(/\s*\[[^\]]+\]\s*$/, "").trim();
       var url = config.api.pois + (q ? "?q=" + encodeURIComponent(q) : "");
       getJSON(url)
         .then(function (res) {
@@ -311,12 +372,14 @@
     inputEl.addEventListener("input", function () {
       state[role] = null;
       if (timer) clearTimeout(timer);
-      timer = setTimeout(runQuery, 200);
+      timer = setTimeout(function () {
+        runQuery(false);
+      }, 200);
     });
 
     inputEl.addEventListener("focus", function () {
       if (timer) clearTimeout(timer);
-      runQuery();
+      runQuery(true);
     });
 
     inputEl.addEventListener("keydown", function (ev) {
@@ -338,25 +401,40 @@
 
   function buildLegTrail(routeData) {
     var features = (routeData.route && routeData.route.features) || [];
+    var transitions = routeData.transitions || [];
     var multiBuilding = state.buildings.length > 1;
     var trail = [];
 
-    features.forEach(function (feat) {
-      var p = feat.properties || {};
-      var label = p.floor_label || ("Lantai " + p.floor_index);
-      if (!p.building_id) {
+    function pushFloor(buildingId, floorLabel, floorIndex) {
+      var label = formatFloorDisplay(floorLabel, floorIndex);
+      if (!buildingId) {
         label = "Outdoor";
       } else if (multiBuilding) {
-        var b = state.buildingMap[p.building_id];
-        label = (b ? b.building_name : p.building_id) + " " + label;
+        var b = state.buildingMap[buildingId];
+        label = (b ? b.building_name : buildingId) + " " + label;
       }
       if (!trail.length || trail[trail.length - 1] !== label) {
         trail.push(label);
       }
-    });
+    }
 
-    if (!trail.length && routeData.start && routeData.start.floor_label) {
-      trail.push(routeData.start.floor_label);
+    if (routeData.start) {
+      pushFloor(routeData.start.building_id, routeData.start.floor_label, routeData.start.floor_index);
+    }
+
+    if (features.length || transitions.length) {
+      features.forEach(function (feat) {
+        var p = feat.properties || {};
+        pushFloor(p.building_id, p.floor_label, p.floor_index);
+      });
+      transitions.forEach(function (tr) {
+        pushFloor(tr.from_building_id, tr.from_floor_label, tr.from_floor_index);
+        pushFloor(tr.building_id, tr.floor_label, tr.floor_index);
+      });
+    }
+
+    if (routeData.end) {
+      pushFloor(routeData.end.building_id, routeData.end.floor_label, routeData.end.floor_index);
     }
     return trail;
   }
@@ -374,8 +452,29 @@
         });
       }
     });
-    if (!coords.length && routeData.start) {
-      coords.push([routeData.start.lng, routeData.start.lat]);
+    if (!coords.length) {
+      if (
+        routeData.start &&
+        routeData.start.floor_index === floor.floor_index &&
+        (routeData.start.building_id || "") === floor.building_id
+      ) {
+        coords.push([routeData.start.lng, routeData.start.lat]);
+      }
+      if (
+        routeData.end &&
+        routeData.end.floor_index === floor.floor_index &&
+        (routeData.end.building_id || "") === floor.building_id
+      ) {
+        coords.push([routeData.end.lng, routeData.end.lat]);
+      }
+      (routeData.transitions || []).forEach(function (tr) {
+        if (tr.from_floor_index === floor.floor_index && (tr.from_building_id || "") === floor.building_id) {
+          coords.push([tr.from_lng, tr.from_lat]);
+        }
+        if (tr.floor_index === floor.floor_index && (tr.building_id || "") === floor.building_id) {
+          coords.push([tr.lng, tr.lat]);
+        }
+      });
     }
     if (!coords.length) return;
 
@@ -384,6 +483,248 @@
       bounds.extend(c);
     });
     map.fitBounds(bounds, { padding: 80, maxZoom: 20.5 });
+  }
+
+  function formatDuration(secs) {
+    var s = Number(secs || 0);
+    return s < 60 ? "< 1 mnt" : Math.round(s / 60) + " mnt";
+  }
+
+  function routeVisitsFloor(routeData, floor) {
+    if (!routeData || !floor) return false;
+    var fIdx = floor.floor_index;
+    var bId = floor.building_id || "";
+    if (routeData.start && routeData.start.floor_index === fIdx && (routeData.start.building_id || "") === bId) {
+      return true;
+    }
+    if (routeData.end && routeData.end.floor_index === fIdx && (routeData.end.building_id || "") === bId) {
+      return true;
+    }
+    var trHit = (routeData.transitions || []).some(function (tr) {
+      return (
+        (tr.from_floor_index === fIdx && (tr.from_building_id || "") === bId) ||
+        (tr.floor_index === fIdx && (tr.building_id || "") === bId)
+      );
+    });
+    if (trHit) return true;
+    return ((routeData.route && routeData.route.features) || []).some(function (feat) {
+      var p = feat.properties || {};
+      return p.floor_index === fIdx && (p.building_id || "") === bId;
+    });
+  }
+
+  function buildAltRoutesFC(options, activeIdx) {
+    var features = [];
+    (options || []).forEach(function (opt, idx) {
+      if (idx === activeIdx) return;
+      ((opt.route && opt.route.features) || []).forEach(function (feat) {
+        var props = Object.assign({}, feat.properties || {}, { route_index: idx });
+        features.push({
+          type: "Feature",
+          geometry: feat.geometry,
+          properties: props,
+        });
+      });
+    });
+    return { type: "FeatureCollection", features: features };
+  }
+
+  function renderAlternativeCards() {
+    if (!altListEl) return;
+    clearChildren(altListEl);
+    if (state.routeOptions.length <= 1) {
+      altListEl.hidden = true;
+      return;
+    }
+
+    var baseSecs = Number(state.routeOptions[0].estimated_time_s || 0);
+    state.routeOptions.forEach(function (opt, idx) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.setAttribute("role", "option");
+      btn.className = "alt-routes__btn" + (idx === state.activeRouteIdx ? " is-active" : "");
+      btn.setAttribute("aria-selected", idx === state.activeRouteIdx ? "true" : "false");
+
+      var main = document.createElement("span");
+      main.className = "alt-routes__main";
+
+      var badge = document.createElement("span");
+      badge.className = "alt-routes__badge";
+      badge.textContent = idx === 0 ? "Tercepat" : "Alternatif " + idx;
+
+      var via = document.createElement("span");
+      via.className = "alt-routes__via";
+      via.textContent = opt.via_label || (idx === 0 ? "Rute utama" : "Rute alternatif");
+      main.append(badge, via);
+
+      var stats = document.createElement("span");
+      stats.className = "alt-routes__stats";
+
+      var metric = document.createElement("span");
+      metric.textContent =
+        formatDuration(opt.estimated_time_s) + " · " + Math.round(Number(opt.distance_m || 0)) + " m";
+      stats.appendChild(metric);
+
+      var diffSecs = Math.round(Number(opt.estimated_time_s || 0) - baseSecs);
+      if (idx > 0 && diffSecs > 0) {
+        var delta = document.createElement("span");
+        delta.className = "alt-routes__delta";
+        delta.textContent = "+" + diffSecs + " dtk";
+        stats.appendChild(delta);
+      }
+
+      btn.append(main, stats);
+      btn.addEventListener("click", function () {
+        selectRouteOption(idx, true);
+      });
+      altListEl.appendChild(btn);
+    });
+
+    altListEl.hidden = false;
+  }
+
+  function selectRouteOption(idx, preserveFloor) {
+    if (!state.lastRoute || !state.routeOptions.length) return;
+    if (idx < 0 || idx >= state.routeOptions.length) idx = 0;
+
+    state.activeRouteIdx = idx;
+    var opt = state.routeOptions[idx];
+    var activeData = Object.assign({}, opt, {
+      start: state.lastRoute.start,
+      end: state.lastRoute.end,
+      step_free: state.lastRoute.step_free,
+    });
+
+    if (map.getSource("alt-routes")) {
+      map.getSource("alt-routes").setData(buildAltRoutesFC(state.routeOptions, idx));
+    }
+    if (map.getSource("route")) {
+      map.getSource("route").setData(activeData.route || EMPTY_FC);
+    }
+
+    var endFeatures = [];
+    if (activeData.start) {
+      endFeatures.push({
+        type: "Feature",
+        geometry: { type: "Point", coordinates: [activeData.start.lng, activeData.start.lat] },
+        properties: {
+          role: "start",
+          building_id: activeData.start.building_id || "",
+          floor_index: activeData.start.floor_index,
+        },
+      });
+    }
+    if (activeData.end) {
+      endFeatures.push({
+        type: "Feature",
+        geometry: { type: "Point", coordinates: [activeData.end.lng, activeData.end.lat] },
+        properties: {
+          role: "end",
+          building_id: activeData.end.building_id || "",
+          floor_index: activeData.end.floor_index,
+        },
+      });
+    }
+    var startId = activeData.start ? activeData.start.node_id : "";
+    var endId = activeData.end ? activeData.end.node_id : "";
+    (activeData.transitions || []).forEach(function (tr) {
+      if (tr.from_node_id !== startId && tr.from_node_id !== endId) {
+        endFeatures.push({
+          type: "Feature",
+          geometry: { type: "Point", coordinates: [tr.from_lng, tr.from_lat] },
+          properties: {
+            role: "connector",
+            building_id: tr.from_building_id || "",
+            floor_index: tr.from_floor_index,
+          },
+        });
+      }
+      if (tr.origin_node_id !== startId && tr.origin_node_id !== endId) {
+        endFeatures.push({
+          type: "Feature",
+          geometry: { type: "Point", coordinates: [tr.lng, tr.lat] },
+          properties: {
+            role: "connector",
+            building_id: tr.building_id || "",
+            floor_index: tr.floor_index,
+          },
+        });
+      }
+    });
+    if (map.getSource("route-ends")) {
+      map.getSource("route-ends").setData({
+        type: "FeatureCollection",
+        features: endFeatures,
+      });
+    }
+
+    summaryTimeEl.textContent = formatDuration(activeData.estimated_time_s);
+    var trail = buildLegTrail(activeData);
+    var metaParts = [Math.round(Number(activeData.distance_m || 0)) + " m"];
+    if (trail.length) metaParts.push(trail.join(" → "));
+    if (activeData.via_label) metaParts.push(activeData.via_label);
+    summaryMetaEl.textContent = metaParts.join(" · ");
+
+    if (altListEl) {
+      altListEl.querySelectorAll(".alt-routes__btn").forEach(function (btn, bIdx) {
+        var active = bIdx === idx;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+      });
+    }
+
+    clearChildren(stepsListEl);
+    var steps = activeData.steps || [];
+    var multiFloorRoute = (activeData.floors && activeData.floors.length > 1) || state.buildings.length > 1;
+    steps.forEach(function (step, stepIdx) {
+      var li = document.createElement("li");
+      li.className = "steps__item";
+
+      var num = document.createElement("span");
+      num.className = "steps__num";
+      num.textContent = String(stepIdx + 1);
+
+      var text = document.createElement("span");
+      text.className = "steps__text";
+      text.textContent = step.text;
+
+      li.append(num, text);
+
+      if (multiFloorRoute && (step.floor_label || step.floor_index !== undefined)) {
+        var fTag = document.createElement("span");
+        fTag.className = "steps__floor";
+        fTag.textContent = step.floor_label || String(step.floor_index);
+        li.appendChild(fTag);
+      }
+
+      var targetFloor = findFloor(step.building_id, step.floor_index);
+      if (targetFloor) {
+        li.classList.add("steps__item--clickable");
+        li.addEventListener("click", function () {
+          setActiveFloor(targetFloor);
+          fitRouteOnFloor(activeData, targetFloor);
+        });
+      }
+
+      stepsListEl.appendChild(li);
+    });
+    stepsEmptyEl.hidden = steps.length > 0;
+    updateRouteFloorIndicators(activeData);
+
+    if (preserveFloor && state.activeFloor && routeVisitsFloor(activeData, state.activeFloor)) {
+      applyRouteFilter(state.activeFloor);
+      return;
+    }
+
+    var startFloor = activeData.start
+      ? findFloor(activeData.start.building_id, activeData.start.floor_index)
+      : null;
+    if (startFloor) {
+      setActiveFloor(startFloor);
+      fitRouteOnFloor(activeData, startFloor);
+    } else if (state.activeFloor) {
+      applyRouteFilter(state.activeFloor);
+    }
   }
 
   function requestRoute() {
@@ -410,103 +751,23 @@
         var data = res.data;
         state.lastRoute = data;
 
-        if (map.getSource("route")) {
-          map.getSource("route").setData(data.route || EMPTY_FC);
-        }
+        var primaryOpt = {
+          rank: 1,
+          is_primary: true,
+          via_label: data.via_label || "",
+          distance_m: data.distance_m,
+          estimated_time_s: data.estimated_time_s,
+          floors: data.floors || [],
+          node_ids: data.node_ids || [],
+          transitions: data.transitions || [],
+          steps: data.steps || [],
+          route: data.route || EMPTY_FC,
+        };
+        state.routeOptions = [primaryOpt].concat(data.alternatives || []);
+        state.activeRouteIdx = 0;
 
-        var endFeatures = [];
-        if (data.start) {
-          endFeatures.push({
-            type: "Feature",
-            geometry: { type: "Point", coordinates: [data.start.lng, data.start.lat] },
-            properties: {
-              role: "start",
-              building_id: data.start.building_id || "",
-              floor_index: data.start.floor_index,
-            },
-          });
-        }
-        if (data.end) {
-          endFeatures.push({
-            type: "Feature",
-            geometry: { type: "Point", coordinates: [data.end.lng, data.end.lat] },
-            properties: {
-              role: "end",
-              building_id: data.end.building_id || "",
-              floor_index: data.end.floor_index,
-            },
-          });
-        }
-        (data.transitions || []).forEach(function (tr) {
-          endFeatures.push({
-            type: "Feature",
-            geometry: { type: "Point", coordinates: [tr.from_lng, tr.from_lat] },
-            properties: {
-              role: "connector",
-              building_id: tr.from_building_id || "",
-              floor_index: tr.from_floor_index,
-            },
-          });
-          endFeatures.push({
-            type: "Feature",
-            geometry: { type: "Point", coordinates: [tr.lng, tr.lat] },
-            properties: {
-              role: "connector",
-              building_id: tr.building_id || "",
-              floor_index: tr.floor_index,
-            },
-          });
-        });
-        if (map.getSource("route-ends")) {
-          map.getSource("route-ends").setData({
-            type: "FeatureCollection",
-            features: endFeatures,
-          });
-        }
-
-        var secs = Number(data.estimated_time_s || 0);
-        summaryTimeEl.textContent = secs < 60 ? "< 1 mnt" : Math.round(secs / 60) + " mnt";
-        var trail = buildLegTrail(data);
-        summaryMetaEl.textContent =
-          Math.round(Number(data.distance_m || 0)) +
-          " m" +
-          (trail.length ? " · " + trail.join(" → ") : "");
-
-        clearChildren(stepsListEl);
-        var steps = data.steps || [];
-        steps.forEach(function (step, idx) {
-          var li = document.createElement("li");
-          li.className = "steps__item";
-
-          var num = document.createElement("span");
-          num.className = "steps__num";
-          num.textContent = String(idx + 1);
-
-          var text = document.createElement("span");
-          text.textContent = step.text;
-
-          li.append(num, text);
-
-          var targetFloor = findFloor(step.building_id, step.floor_index);
-          if (targetFloor) {
-            li.classList.add("steps__item--clickable");
-            li.addEventListener("click", function () {
-              setActiveFloor(targetFloor);
-              fitRouteOnFloor(data, targetFloor);
-            });
-          }
-
-          stepsListEl.appendChild(li);
-        });
-        stepsEmptyEl.hidden = steps.length > 0;
-
-        var startFloor = data.start ? findFloor(data.start.building_id, data.start.floor_index) : null;
-        if (startFloor) {
-          setActiveFloor(startFloor);
-          fitRouteOnFloor(data, startFloor);
-        } else if (state.activeFloor) {
-          applyRouteFilter(state.activeFloor);
-        }
+        renderAlternativeCards();
+        selectRouteOption(0, false);
       })
       .catch(function () {
         resetRouteDisplay();
@@ -628,6 +889,28 @@
           state.buildingMap[b.building_id] = b;
         });
 
+        // Alternative routes layer (underneath the active route, clickable to switch)
+        map.addSource("alt-routes", { type: "geojson", data: EMPTY_FC });
+        map.addLayer({
+          id: "alt-routes-casing",
+          type: "line",
+          source: "alt-routes",
+          layout: { "line-join": "round", "line-cap": "round" },
+          paint: { "line-color": "#ffffff", "line-width": 7, "line-opacity": 0.75 },
+        });
+        map.addLayer({
+          id: "alt-routes-line",
+          type: "line",
+          source: "alt-routes",
+          layout: { "line-join": "round", "line-cap": "round" },
+          paint: {
+            "line-color": "#64748b",
+            "line-width": 4,
+            "line-opacity": 0.75,
+            "line-dasharray": [2, 1.5],
+          },
+        });
+
         // Route line layers (above floor PNG overlays, below POI circles)
         map.addSource("route", { type: "geojson", data: EMPTY_FC });
         map.addLayer({
@@ -722,6 +1005,23 @@
           },
         });
 
+        // Clickable alternative routes on map
+        map.on("mouseenter", "alt-routes-line", function () {
+          map.getCanvas().style.cursor = "pointer";
+        });
+        map.on("mouseleave", "alt-routes-line", function () {
+          map.getCanvas().style.cursor = "";
+        });
+        map.on("click", "alt-routes-line", function (ev) {
+          var poiHits = map.queryRenderedFeatures(ev.point, { layers: ["poi-circles"] });
+          if (poiHits && poiHits.length) return;
+          if (!ev.features || !ev.features.length) return;
+          var rIdx = ev.features[0].properties && ev.features[0].properties.route_index;
+          if (rIdx !== undefined && rIdx !== null) {
+            selectRouteOption(Number(rIdx), true);
+          }
+        });
+
         // Map POI click & hover
         map.on("mouseenter", "poi-circles", function () {
           map.getCanvas().style.cursor = "pointer";
@@ -779,10 +1079,11 @@
                     node_id: first.properties.node_id,
                     label: first.properties.label || first.properties.name || first.properties.node_id,
                     floor_index: Number(first.properties.floor_index),
+                    floor_label: first.properties.floor_label || "",
                     building_id: first.properties.building_id || "",
                     coords: first.geometry.coordinates,
                   };
-                  inputEl.value = state[role].label;
+                  inputEl.value = formatPointInput(first.properties);
                 }
               })
               .catch(function () {})
