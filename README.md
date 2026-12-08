@@ -2,7 +2,7 @@
 
 <div style="height: 30px;"></div>
 <p align="center">
-  <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSYOOQG33U3eKxFj4jcr-mh-e-loyJFm8OgeOXtNJArdA&s=10" alt="Alt text" width="200">
+  <img src="https://ctf99.cs.ui.ac.id/files/9dbd18e8c8367a2a429267bd89145c5a/makara-fasilkom.png" alt="Alt text" width="200">
 </p>
 <div style="height: 30px;"></div>
 
