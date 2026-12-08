@@ -1,7 +1,6 @@
 """Read-only JSON / GeoJSON API endpoints dynamically driven by SQLite."""
 from collections import defaultdict
 
-from django.db.models import Q
 from django.http import JsonResponse
 from django.views.decorators.http import require_GET
 
@@ -80,27 +79,32 @@ def pois(request):
     if building:
         qs = qs.filter(building_id=building)
 
-    query = (request.GET.get("q") or "").strip()
-    if query:
-        qs = qs.filter(
-            Q(node_id__iexact=query) | Q(name__icontains=query) | Q(keywords__icontains=query)
-            )
-
     labels = poi_label_map()
     nodes = list(qs)
 
+    query = (request.GET.get("q") or "").strip()
     if query:
         q_low = query.lower()
+        nodes = [
+            n
+            for n in nodes
+            if n.node_id.lower() == q_low
+            or q_low in (n.name or "").lower()
+            or q_low in (n.keywords or "").lower()
+            or q_low in labels.get(n.node_id, "").lower()
+        ]
 
         def rank(node):
             name_low = (node.name or "").lower()
             label_low = labels.get(node.node_id, node.name or node.node_id).lower()
-            if name_low.startswith(q_low):
+            if label_low == q_low or node.node_id.lower() == q_low:
                 tier = 0
-            elif q_low in name_low:
+            elif name_low.startswith(q_low) or label_low.startswith(q_low):
                 tier = 1
-            else:
+            elif q_low in name_low or q_low in label_low:
                 tier = 2
+            else:
+                tier = 3
             return (tier, label_low)
 
         nodes.sort(key=rank)

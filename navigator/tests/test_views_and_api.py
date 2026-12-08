@@ -2,6 +2,7 @@ import tempfile
 from io import StringIO
 from pathlib import Path
 
+from django.contrib.staticfiles import finders
 from django.core.management import call_command
 from django.test import TestCase
 
@@ -51,6 +52,14 @@ class PopulatedApiAndViewTests(TestCase):
         nav_resp = self.client.get("/navigasi/")
         self.assertIn(b"map-config", nav_resp.content)
         self.assertIn(b'id="route-alternatives"', nav_resp.content)
+
+        logo_static_path = "navigator/images/NAVIU Wayfinder Logo NEW.png"
+        self.assertIsNotNone(finders.find(logo_static_path))
+        for page_url in ("/", "/mulai/", "/peta/", "/navigasi/", "/pratinjau/"):
+            with self.subTest(branding_url=page_url):
+                html = self.client.get(page_url).content.decode()
+                self.assertIn("NAVIU", html)
+                self.assertIn("NAVIU%20Wayfinder%20Logo%20NEW.png", html)
 
     def test_campus_and_wizard_are_strictly_database_driven(self):
         floor_count = FloorOverlay.objects.filter(building_id="fasilkom_new_building").count()
@@ -121,6 +130,19 @@ class PopulatedApiAndViewTests(TestCase):
             self.assertIn("toilet", f"{node.name} {node.keywords}".lower())
 
         self.assertEqual(self.client.get("/api/pois/?floor=invalid").status_code, 400)
+
+        # Disambiguated display labels (e.g. "Building Door (1)") remain searchable even while editing
+        for q_val in ("Building+Door+(1)", "Building+Door+(1"):
+            label_resp = self.client.get(f"/api/pois/?q={q_val}")
+            self.assertEqual(label_resp.status_code, 200)
+            label_feats = label_resp.json()["features"]
+            self.assertGreater(len(label_feats), 0)
+            self.assertEqual(label_feats[0]["properties"]["label"], "Building Door (1)")
+
+        all_resp = self.client.get("/api/pois/?building=fasilkom_new_building")
+        self.assertEqual(all_resp.status_code, 200)
+        floor_labels = {f["properties"]["floor_label"] for f in all_resp.json()["features"]}
+        self.assertTrue({"D", "1"}.issubset(floor_labels))
 
     def test_route_api_validation_and_success(self):
         self.assertEqual(self.client.get("/api/route/").status_code, 400)

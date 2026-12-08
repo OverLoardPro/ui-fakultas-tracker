@@ -5,7 +5,9 @@
 
 {% block body %}
 <aside class="sidebar">
-  <a class="sidebar__brand" href="{% url 'navigator:home' %}">{{ site_brand_main }} <span class="brand__accent">{{ site_brand_accent }}</span></a>
+  <a class="sidebar__brand" href="{% url 'navigator:home' %}">
+    <img src="{% static 'navigator/images/NAVIU Wayfinder Logo NEW.png' %}" alt="NAVIU Wayfinder" class="brand__logo">
+  </a>
 
 <nav class="sidebar__subnav" aria-label="Halaman">
   <a href="{% url 'navigator:home' %}">Beranda</a>

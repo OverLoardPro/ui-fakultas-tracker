@@ -430,10 +430,6 @@ button.chip { border: 0; cursor: pointer; font: inherit; }
   box-sizing: border-box;
 }
 
-.nav iu-home {
-  display: block;
-}
-
 /* Main layout */
 .naviu-home {
   --navy: #34496B;
@@ -483,8 +479,10 @@ button.chip { border: 0; cursor: pointer; font: inherit; }
   font-size: 21px;
 }
 .naviu-logo-image {
-  width: 240px;
-  height: 80px;
+  width: 100%;
+  max-width: 185px;
+  height: auto;
+  border-radius: 10px;
   object-fit: contain;
   display: block;
 }
@@ -1446,6 +1444,133 @@ button.chip { border: 0; cursor: pointer; font: inherit; }
   color: #829BC6;
 }
 
+.app-layout .sidebar__title {
+  color: var(--navy-dark);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.app-layout .sidebar__description {
+  color: #77879D;
+  font-size: 12.5px;
+  line-height: 1.65;
+  margin-top: -10px;
+}
+
+.app-layout .sidebar__subnav {
+  color: #77879D;
+  margin-top: -10px;
+}
+
+.app-layout .sidebar__subnav a:hover {
+  color: var(--navy);
+  text-decoration: underline;
+}
+
+/* Campus search & building list */
+.app-layout .search__icon {
+  stroke: #8492A6;
+}
+
+.app-layout .input--dark {
+  background: #F7F9FC;
+  color: var(--navy-dark);
+  border: 1px solid #DCE4EF;
+  border-radius: 10px;
+  font-size: 12.5px;
+}
+
+.app-layout .input--dark::placeholder {
+  color: #98A5B7;
+}
+
+.app-layout .input--dark:focus {
+  background: #fff;
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(52, 73, 107, .10);
+}
+
+.app-layout .building-list__item {
+  background: #F7F9FC;
+  border: 1px solid #E4EAF2;
+  border-radius: 12px;
+  transition: background .15s, border-color .15s, transform .15s;
+}
+
+.app-layout .building-list__item:hover {
+  background: #EEF3FA;
+  border-color: #C7D5F2;
+  transform: translateY(-1px);
+}
+
+.app-layout .building-list__name {
+  color: var(--navy-dark);
+  font-size: 13.5px;
+}
+
+.app-layout .building-list__desc {
+  color: #77879D;
+  font-size: 11.5px;
+}
+
+.app-layout .building-list__chev {
+  color: var(--navy);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+/* Autocomplete dropdown & swap button */
+.app-layout .poi-results {
+  background: #fff;
+  border: 1px solid #DCE4EF;
+  border-radius: 10px;
+  box-shadow: 0 10px 26px rgba(38, 54, 79, .12);
+}
+
+.app-layout .poi-results__btn {
+  color: var(--navy-dark);
+}
+
+.app-layout .poi-results__btn:hover,
+.app-layout .poi-results__btn:focus {
+  background: #EEF3FA;
+}
+
+.app-layout .poi-results__name {
+  color: var(--navy-dark);
+  font-size: 12.5px;
+}
+
+.app-layout .poi-results__meta {
+  color: #77879D;
+  font-size: 11px;
+}
+
+.app-layout .swap-btn {
+  border: 1px solid #DCE4EF;
+  background: #fff;
+  color: var(--navy);
+  font-weight: 600;
+}
+
+.app-layout .swap-btn:hover {
+  background: #EEF3FA;
+  border-color: #B9CAE2;
+  color: var(--navy-dark);
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #EEF3FA;
+  color: #34496B;
+  font-size: 10px;
+  font-weight: 700;
+  margin-left: 6px;
+}
+
 /* Route form */
 .app-layout .route-form {
   gap: 20px;
@@ -1519,6 +1644,48 @@ button.chip { border: 0; cursor: pointer; font: inherit; }
   font-size: 12px;
 }
 
+/* Alternative routes & alerts */
+.app-layout .alt-routes__btn {
+  background: #F7F9FC;
+  border: 1px solid #E2E9F3;
+  border-radius: 11px;
+  color: var(--navy-dark);
+}
+
+.app-layout .alt-routes__btn:hover {
+  background: #EEF3FA;
+  border-color: #C5D3E8;
+}
+
+.app-layout .alt-routes__btn.is-active {
+  background: #EAF1FB;
+  border-color: var(--navy);
+  box-shadow: 0 2px 8px rgba(52, 73, 107, .08);
+}
+
+.app-layout .alt-routes__badge {
+  color: #77879D;
+}
+
+.app-layout .alt-routes__btn.is-active .alt-routes__badge {
+  color: var(--navy);
+}
+
+.app-layout .alt-routes__via,
+.app-layout .alt-routes__stats {
+  color: var(--navy-dark);
+}
+
+.app-layout .alt-routes__delta {
+  color: #77879D;
+}
+
+.app-layout .alert {
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  color: #B91C1C;
+}
+
 /* Options */
 .app-layout .route-form__options {
   gap: 13px;
@@ -1587,6 +1754,21 @@ button.chip { border: 0; cursor: pointer; font: inherit; }
   line-height: 1.7;
 }
 
+.app-layout .steps__item--clickable {
+  padding-inline: 6px;
+  margin-inline: -6px;
+}
+
+.app-layout .steps__item--clickable:hover {
+  background: #EEF3FA;
+}
+
+.app-layout .steps__floor {
+  background: #EEF3FA;
+  border: 1px solid #D3E0F2;
+  color: var(--navy);
+}
+
 /* Map panel */
 .app-layout .map-panel {
   margin: 0;
@@ -1597,6 +1779,20 @@ button.chip { border: 0; cursor: pointer; font: inherit; }
 }
 
 /* Building chips */
+.map-chips {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.map-chips[hidden] {
+  display: none;
+}
+
 .app-layout .map-chips {
   top: 16px;
   left: 16px;
@@ -1632,6 +1828,11 @@ button.chip { border: 0; cursor: pointer; font: inherit; }
   border: 1px solid #E0E7F0;
   border-radius: 10px;
   box-shadow: 0 3px 12px rgba(38, 54, 79, .08);
+}
+
+.app-layout .floor-switcher__btn.has-route {
+  border-color: var(--navy);
+  box-shadow: inset 0 0 0 2px var(--navy), 0 3px 12px rgba(38, 54, 79, .08);
 }
 
 .app-layout .floor-switcher__btn.is-active {

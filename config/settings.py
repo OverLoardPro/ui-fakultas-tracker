@@ -80,5 +80,5 @@ GRAPH_DATA_DIR = BASE_DIR / "data"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # --- Site branding (rendered by navigator.context_processors.site) ---
-SITE_BRAND = ("Fakul", "Nav")
+SITE_BRAND = ("NAV", "IU")
 SITE_TAGLINE = "Bringing easier Nav to large faculty buildings."
