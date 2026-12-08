@@ -14,7 +14,7 @@
     {% for label in wizard_steps %}
       <li class="stepper__item{% if forloop.counter == current_step %} is-active{% elif forloop.counter < current_step %} is-done{% endif %}"{% if forloop.counter == current_step %} aria-current="step"{% endif %}>
         <span class="stepper__num">{{ forloop.counter }}</span>
-        <span class="stepper__label">{{ label }}</span>
+        <span class="stepper__label">{% if label == "Pilih building" %}Pilih gedung{% else %}{{ label }}{% endif %}</span>
       </li>
     {% endfor %}
   </ol>
@@ -27,7 +27,7 @@
       {% if buildings %}
         {{ form.building }}
       {% else %}
-        <p class="lead">Belum ada gedung yang tersedia. Jalankan <code>python manage.py import_graph</code> terlebih dahulu.</p>
+       <p class="lead">Data gedung belum tersedia. Silakan coba kembali beberapa saat lagi.</p>
       {% endif %}
     </fieldset>
 

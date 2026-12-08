@@ -46,7 +46,12 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 /* Brand / top bar */
 .brand, .sidebar__brand { font-weight: 800; font-size: 1.25rem; letter-spacing: -.01em; }
 .brand__accent { color: var(--blue); }
-
+.brand__logo {
+  display: block;
+  width: 150px;
+  height: auto;
+  object-fit: contain;
+}
 .topbar { background: var(--surface); border-bottom: 1px solid var(--line); }
 .topbar__inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
 .topbar__nav { display: flex; gap: 40px; font-weight: 500; font-size: .95rem; }
@@ -428,7 +433,7 @@ button.chip { border: 0; cursor: pointer; font: inherit; }
   padding: 32px 22px 24px;
   display: flex;
   flex-direction: column;
-  background: var(--navy-dark);
+  background: #7186A5;
   color: white;
 }
 
@@ -451,6 +456,12 @@ button.chip { border: 0; cursor: pointer; font: inherit; }
   background: var(--periwinkle);
   color: var(--navy-dark);
   font-size: 21px;
+}
+.naviu-logo-image {
+  width: 240px;
+  height: 80px;
+  object-fit: contain;
+  display: block;
 }
 
 .naviu-menu-label {
@@ -1179,6 +1190,8 @@ button.chip { border: 0; cursor: pointer; font: inherit; }
   border: 1.5px solid #D7E0EC;
   color: #8492A6;
   background: #fff;
+  font-weight: 600;
+  transition: background .2s ease, color .2s ease;
 }
 
 .wizard .stepper__item.is-active .stepper__num,
@@ -1236,12 +1249,13 @@ button.chip { border: 0; cursor: pointer; font: inherit; }
   border: 1px solid #E1E8F1;
   border-radius: 15px;
   background: #F9FBFE;
-  transition: .2s ease;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
 }
 
 .wizard__buildings .building-option:hover {
   border-color: #AABBDD;
-  transform: translateY(-2px);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(52, 73, 107, .09);
 }
 
 .wizard__buildings .building-option:has(input:checked) {

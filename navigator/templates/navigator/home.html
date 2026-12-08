@@ -1,15 +1,18 @@
 {% extends "navigator/base.html" %}
+{% load static %}
 {% block title %}{{ site_name }} — Cari ruangan di Fasilkom{% endblock %}
 
 {% block body %}
 <div class="naviu-home">
 
-  <!-- SIDEBAR -->
-  <aside class="naviu-sidebar">
-    <div class="naviu-logo">
-      <span class="naviu-logo-mark">N</span>
-      <span>NAVIU</span>
-    </div>
+
+
+<!-- SIDEBAR -->
+<aside class="naviu-sidebar">
+  <div class="naviu-logo">
+    <img src="{% static 'navigator/images/NAVIU Wayfinder Logo NEW.png' %}" alt="NAVIU" class="naviu-logo-image">
+  </div>
+
 
     <p class="naviu-menu-label">MENU UTAMA</p>
 
@@ -31,15 +34,15 @@
     </nav>
 
     <div class="naviu-sidebar-bottom">
-      <div class="naviu-help-card">
-        <span class="naviu-help-icon">✦</span>
-        <h3>Butuh bantuan?</h3>
-        <p>Temukan jalan menuju ruangan tujuanmu dengan mudah.</p>
-
-      </div>
+  <div class="naviu-help-card">
+    <span class="naviu-help-icon">✦</span>
+    <h3>Satu Kampus, Lebih Mudah Dijelajahi</h3>
+    <p>Kenali lingkungan Universitas Indonesia dan temukan tujuanmu tanpa kesulitan.</p>
+  </div>
+</div>
 
       <p class="naviu-sidebar-footer">NAVIU · Universitas Indonesia</p>
-    </div>
+    
   </aside>
 
   <!-- MAIN CONTENT -->
@@ -202,15 +205,16 @@
       </div>
 
       <p>
-        {{ site_name }} adalah navigator kampus dan dalam gedung
-        untuk Universitas Indonesia. Tahap pertama mencakup gedung
-        Fasilkom, dengan tujuan menghubungkan seluruh fakultas
-        di kampus Depok.
-      </p>
+  NAVIU adalah platform navigasi kampus yang membantu pengguna
+  menjelajahi berbagai gedung dan fasilitas di Universitas Indonesia
+  dengan mudah. Dengan fitur navigasi dalam dan antar gedung,
+  NAVIU memudahkan pengguna menemukan lokasi serta menentukan
+  rute menuju tempat tujuan di lingkungan kampus UI.
+</p>
     </section>
 
     <footer class="naviu-footer">
-      <span>© {% now "Y" %} {{ site_name }} · Universitas Indonesia</span>
+      <span>© {% now "Y" %} NAVIU · Universitas Indonesia</span>
       <span>Made for easier campus navigation.</span>
     </footer>
 
