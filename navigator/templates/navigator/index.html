@@ -1,14 +1,16 @@
 {% extends "navigator/base_map.html" %}
 {% load static %}
-{% block title %}Peta &amp; Navigasi — {{ site_name }}{% endblock %}
+{% block title %}Mulai Navigasi — {{ site_name }}{% endblock %}
 {% block body_class %}app-layout{% endblock %}
 
 {% block body %}
 <aside class="sidebar">
-  <a class="sidebar__brand" href="{% url 'navigator:home' %}">{{ site_brand_main }} <span class="brand__accent">{{ site_brand_accent }}</span></a>
+  <a class="sidebar__brand" href="{% url 'navigator:home' %}">
+  <img src="{% static 'navigator/images/NAVIU Wayfinder Logo NEW.png' %}" alt="NAVIU Wayfinder" class="brand__logo">
+</a>
   <nav class="sidebar__subnav" aria-label="Halaman">
     <a href="{% url 'navigator:home' %}">Beranda</a>
-    <a href="{% url 'navigator:campus' %}">Peta Kampus</a>
+    <a href="{% url 'navigator:campus' %}">Jelajahi Peta</a>
   </nav>
 
   <form id="route-form" class="route-form" novalidate>
@@ -58,14 +60,14 @@
       </label>
     </div>
 
-    <button class="btn btn--primary btn--block" type="submit">Cari rute</button>
+    <button class="btn btn--primary btn--block" type="submit">Tampilkan Rute</button>
   </form>
 
   <div>
     <p class="section-label section-label--dark">Ringkasan rute</p>
     <div class="summary">
       <p id="summary-time" class="summary__time">- mnt</p>
-      <p id="summary-meta" class="summary__meta">Pilih titik awal &amp; tujuan</p>
+      <p id="summary-meta" class="summary__meta">Tentukan titik awal dan tujuan untuk melihat estimasi rute.</p>
     </div>
     <div id="route-alternatives" class="alt-routes" role="listbox" aria-label="Pilihan rute" hidden></div>
   </div>
@@ -75,7 +77,7 @@
   <div class="steps">
     <p class="section-label section-label--dark">Langkah</p>
     <ol id="route-steps" class="steps__list"></ol>
-    <p id="steps-empty" class="steps__empty">Pilih titik awal dan tujuan untuk melihat petunjuk rute.</p>
+    <p id="steps-empty" class="steps__empty">Petunjuk perjalanan akan ditampilkan setelah rute berhasil ditemukan.</p>
   </div>
 </aside>
 

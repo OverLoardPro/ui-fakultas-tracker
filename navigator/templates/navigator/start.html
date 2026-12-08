@@ -14,26 +14,25 @@
     {% for label in wizard_steps %}
       <li class="stepper__item{% if forloop.counter == current_step %} is-active{% elif forloop.counter < current_step %} is-done{% endif %}"{% if forloop.counter == current_step %} aria-current="step"{% endif %}>
         <span class="stepper__num">{{ forloop.counter }}</span>
-        <span class="stepper__label">{{ label }}</span>
+        <span class="stepper__label">{% if label == "Pilih building" %}Pilih gedung{% else %}{{ label }}{% endif %}</span>
       </li>
     {% endfor %}
   </ol>
 
   <form action="{% url 'navigator:navigate' %}" method="get" class="wizard__form">
-    <h1 class="wizard__title">Mau mulai dari gedung mana?</h1>
-    <p class="lead">Pilih gedung Fakultasmu. Kamu bisa  kapan saja di peta.</p>
-
+<h1 class="wizard__title">Pilih gedung untuk memulai navigasi.</h1>
+<p class="lead">Tentukan gedung, titik awal, dan tujuan untuk mendapatkan petunjuk rute perjalananmu.</p>
     <fieldset class="wizard__buildings">
       <legend class="visually-hidden">building</legend>
       {% if buildings %}
         {{ form.building }}
       {% else %}
-        <p class="lead">Belum ada gedung yang tersedia. Jalankan <code>python manage.py import_graph</code> terlebih dahulu.</p>
+       <p class="lead">Data gedung belum tersedia. Silakan coba kembali beberapa saat lagi.</p>
       {% endif %}
     </fieldset>
 
     <fieldset class="wizard__route">
-      <legend class="section-label">Tentukan rute</legend>
+      <legend class="section-label">Tentukan titik awal dan tujuan</legend>
 
       <div class="field-row">
         <div class="field combo">
@@ -57,9 +56,8 @@
     </fieldset>
 
     <div class="btn-row">
-      <button class="btn btn--primary" type="submit">Lihat rute</button>
-      <a class="btn btn--outline" href="{% url 'navigator:campus' %}">Lihat map</a>
-    </div>
+  <button class="btn btn--primary" type="submit">Lihat rute</button>
+</div>
   </form>
 </main>
 {% endblock %}

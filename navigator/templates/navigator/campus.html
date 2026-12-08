@@ -5,20 +5,24 @@
 
 {% block body %}
 <aside class="sidebar">
-  <a class="sidebar__brand" href="{% url 'navigator:home' %}">{{ site_brand_main }} <span class="brand__accent">{{ site_brand_accent }}</span></a>
+  <a class="sidebar__brand" href="{% url 'navigator:home' %}">
+  <img src="{% static 'navigator/images/NAVIU Wayfinder Logo NEW.png' %}" alt="NAVIU Wayfinder" class="brand__logo">
+</a>
   <nav class="sidebar__subnav" aria-label="Halaman">
-    <a href="{% url 'navigator:home' %}">Beranda</a>
-    <a href="{% url 'navigator:start' %}">Mulai</a>
-  </nav>
-  <h1 class="sidebar__title">Universitas Indonesia</h1>
+  <a href="{% url 'navigator:home' %}">Beranda</a>
+</nav>
+  <h1 class="sidebar__title">Jelajahi Peta</h1>
+  <p class="sidebar__description">
+  Pilih gedung untuk melihat lokasi dan informasi yang tersedia.
+</p>
 
   <form class="search" action="{% url 'navigator:campus' %}" method="get" role="search">
-    <label class="visually-hidden" for="campus-search">Cari gedung, ruangan, fasilitas</label>
+    <label class="visually-hidden" for="campus-search">Cari nama gedung</label>
     <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input id="campus-search" class="input input--dark" type="search" name="q" value="{{ query }}" placeholder="Cari gedung, ruangan…" autocomplete="off">
+    <input id="campus-search" class="input input--dark" type="search" name="q" value="{{ query }}" placeholder="Cari nama gedung..." autocomplete="off">
   </form>
 
-  <p class="section-label section-label--dark">BUILDINGS</p>
+  <p class="section-label section-label--dark">PILIH GEDUNG</p>
   <ul class="building-list">
     {% for building in buildings %}
       <li>
